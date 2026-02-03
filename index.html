@@ -1,0 +1,3899 @@
+﻿<!DOCTYPE html>
+<html lang="id" class="antialiased selection:bg-gold-500/30 selection:text-gold-200" data-theme="midnight-sapphire">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CloudMe Pro Enterprise - Ultimate Hybrid Cloud Storage & Planner System">
+    <meta name="theme-color" content="#020617">
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>CloudMe Pro Enterprise | Royal Nusantara</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Amiri:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script> 
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 
+                            50: '#fbf7e3', 100: '#f7ecc0', 200: '#f0db8d', 
+                            300: '#e6c353', 400: '#dca926', 500: '#d4af37', 
+                            600: '#b08625', 700: '#8d6320', 800: '#755021', 900: '#644420'
+                        },
+                        navy: { 800: '#0b1021', 900: '#020617', 950: '#01030b' },
+                        danger: '#ef4444', success: '#10b981', warning: '#f59e0b', info: '#3b82f6'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        arab: ['Amiri', 'serif'] 
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.4s ease-out forwards',
+                        'slide-down': 'slideDown 0.3s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        /* FIX: Performance - Memastikan menggunakan transform, bukan top/left */
+                        slideUp: { 
+                            '0%': { opacity: '0', transform: 'translateY(20px)' }, 
+                            '100%': { opacity: '1', transform: 'translateY(0)' } 
+                        },
+                        slideDown: {
+                            '0%': { opacity: '0', transform: 'translateY(-20px)' }, 
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    },
+                    boxShadow: {
+                        'glow': '0 0 20px rgba(212, 175, 55, 0.3)',
+                        'glow-lg': '0 0 40px rgba(212, 175, 55, 0.5)',
+                        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+                    }
+                }
+            }
+        }
+        
+    </script>
+
+    <style>
+        :root {
+            /* GLOBAL DEFAULTS */
+            --transition-speed: 0.3s;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --glass-blur: 20px;
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+        }
+
+        /* FIX: COMPATIBILITY - Standar Browser Modern */
+        html {
+            -webkit-text-size-adjust: 100%; /* Chrome/Safari/Edge */
+            -moz-text-size-adjust: 100%;    /* Firefox */
+            text-size-adjust: 100%;         /* Standard */
+        }
+
+        /* Themes (Sama seperti sebelumnya, disingkat untuk keterbacaan) */
+        [data-theme="midnight-sapphire"] { --bg-primary: #020617; --bg-secondary: #0f172a; --glass-surface: rgba(15, 23, 42, 0.7); --glass-border: rgba(56, 189, 248, 0.15); --text-main: #f0f9ff; --text-muted: #94a3b8; --accent-color: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.4); --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%); --pattern-opacity: 0.03; }
+        [data-theme="royal-amethyst"] { --bg-primary: #0f0518; --bg-secondary: #1a0b2e; --glass-surface: rgba(26, 11, 46, 0.75); --glass-border: rgba(167, 139, 250, 0.2); --text-main: #f3e8ff; --text-muted: #a8a29e; --accent-color: #d4af37; --accent-glow: rgba(212, 175, 55, 0.4); --accent-gradient: linear-gradient(135deg, #d4af37 0%, #9333ea 100%); --pattern-opacity: 0.05; }
+        [data-theme="emerald-sanctuary"] { --bg-primary: #022c22; --bg-secondary: #064e3b; --glass-surface: rgba(6, 78, 59, 0.7); --glass-border: rgba(52, 211, 153, 0.2); --text-main: #ecfdf5; --text-muted: #6ee7b7; --accent-color: #34d399; --accent-glow: rgba(52, 211, 153, 0.4); --accent-gradient: linear-gradient(135deg, #34d399 0%, #059669 100%); --pattern-opacity: 0.04; }
+        [data-theme="obsidian-carbon"] { --bg-primary: #000000; --bg-secondary: #111111; --glass-surface: rgba(30, 30, 30, 0.8); --glass-border: rgba(255, 255, 255, 0.15); --text-main: #ffffff; --text-muted: #888888; --accent-color: #ffffff; --accent-glow: rgba(255, 255, 255, 0.3); --accent-gradient: linear-gradient(135deg, #ffffff 0%, #999999 100%); --pattern-opacity: 0.02; }
+        [data-theme="crimson-rose"] { --bg-primary: #2b0b12; --bg-secondary: #4c1d27; --glass-surface: rgba(76, 29, 39, 0.75); --glass-border: rgba(251, 113, 133, 0.2); --text-main: #ffe4e6; --text-muted: #fda4af; --accent-color: #fb7185; --accent-glow: rgba(251, 113, 133, 0.4); --accent-gradient: linear-gradient(135deg, #fb7185 0%, #e11d48 100%); --pattern-opacity: 0.04; }
+        [data-theme="deep-ocean"] { --bg-primary: #081b33; --bg-secondary: #0c2b4d; --glass-surface: rgba(12, 43, 77, 0.75); --glass-border: rgba(96, 165, 250, 0.2); --text-main: #eff6ff; --text-muted: #93c5fd; --accent-color: #60a5fa; --accent-glow: rgba(96, 165, 250, 0.4); --accent-gradient: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%); --pattern-opacity: 0.04; }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden; 
+            height: 100vh;
+            /* FIX: COMPATIBILITY - User Select */
+            -webkit-user-select: none; /* Safari */
+            -moz-user-select: none;    /* Firefox */
+            -ms-user-select: none;     /* IE/Edge */
+            user-select: none; 
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        .texture-overlay {
+            position: fixed; inset: 0; z-index: -1;
+            opacity: var(--pattern-opacity);
+            background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+            pointer-events: none;
+        }
+
+        .glass {
+            background: var(--glass-surface);
+            -webkit-backdrop-filter: blur(var(--glass-blur)); /* Safari 9+ */
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-panel:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+        }
+
+        /* UI Styles (Buttons, etc) */
+        .btn-royal {
+            background: var(--accent-gradient);
+            color: #000;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 4px 15px var(--accent-glow);
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-royal::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.2); opacity: 0; transition: opacity 0.2s;
+        }
+        .btn-royal:hover { transform: scale(1.02); filter: brightness(110%); }
+        .btn-royal:hover::after { opacity: 1; }
+        .btn-royal:active { transform: scale(0.98); }
+
+        .btn-filter {
+            border: 1px solid transparent;
+            background: rgba(255,255,255,0.05);
+            color: var(--text-muted);
+        }
+        .btn-filter.active {
+            background: var(--accent-color);
+            color: #000;
+            font-weight: bold;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .input-premium {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            transition: all 0.3s;
+        }
+        .input-premium:focus {
+            border-color: var(--accent-color);
+            outline: none;
+            box-shadow: 0 0 15px var(--accent-glow);
+            background: rgba(0,0,0,0.5);
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-color); }
+
+        .loader-ring {
+            display: inline-block; position: relative; width: 80px; height: 80px;
+        }
+        .loader-ring div {
+            box-sizing: border-box; display: block; position: absolute;
+            width: 64px; height: 64px; margin: 8px;
+            border: 4px solid var(--accent-color);
+            border-radius: 50%;
+            animation: loader-ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            border-color: var(--accent-color) transparent transparent transparent;
+        }
+        .loader-ring div:nth-child(1) { animation-delay: -0.45s; }
+        .loader-ring div:nth-child(2) { animation-delay: -0.3s; }
+        .loader-ring div:nth-child(3) { animation-delay: -0.15s; }
+        @keyframes loader-ring {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* FIX: Agar konten preview bisa di-select/copy */
+        #preview-content, #preview-content * {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            cursor: text;
+        }
+        
+        /* Style Tabel Excel (SheetJS) */
+        .sheet-table { width: 100%; overflow: auto; background: white; color: black; padding: 20px; }
+        .sheet-table table { border-collapse: collapse; width: 100%; min-width: 600px; }
+        .sheet-table td, .sheet-table th { border: 1px solid #ccc; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+        .sheet-table tr:nth-child(even) { background: #f9f9f9; }
+        .sheet-table tr:hover { background: #e0e7ff; }
+
+        /* Style Word (Mammoth) */
+        .doc-content { background: white; color: black; padding: 40px; min-height: 100%; }
+        .doc-content p { margin-bottom: 1em; line-height: 1.6; }
+        /* --- TAMBAHKAN INI DI BAGIAN BAWAH STYLE --- */
+
+/* Floating Action Bar Style */
+#selection-bar {
+        position: fixed !important; /* Wajib Fixed agar mengambang */
+        z-index: 9999;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), bottom 0.3s;
+        /* Default Desktop */
+        bottom: 40px; 
+        left: 50%;
+        transform: translateX(-50%) translateY(150%); /* Hidden state default */
+        backdrop-filter: blur(16px);
+        background: rgba(15, 23, 42, 0.95) !important;
+        border: 1px solid rgba(212, 175, 55, 0.3); /* Gold border tipis */
+        box-shadow: 0 10px 40px -10px rgba(0,0,0,0.8);
+        padding: 8px 16px;
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: auto;
+        max-width: 90%;
+    }
+
+    /* State ketika muncul */
+    #selection-bar.show-bar {
+        transform: translateX(-50%) translateY(0) !important;
+    }
+
+    /* --- KHUSUS TAMPILAN HP (Android/iOS) --- */
+    @media (max-width: 640px) {
+        #selection-bar {
+            bottom: 110px !important; /* DINAIGKAN AGAR TIDAK TERTUTUP NAVIGASI HP */
+            width: 95%; /* Lebih lebar di HP agar tombol muat */
+            justify-content: space-between;
+            padding: 10px 15px;
+        }
+
+        .bar-btn {
+            width: 38px; 
+            height: 38px;
+            background: rgba(255,255,255,0.05); /* Sedikit background agar mudah dipencet */
+        }
+
+        /* FAB Upload (Tombol Tambah) digeser sedikit */
+        .fab-upload {
+            bottom: 30px !important;
+            right: 20px !important;
+            width: 55px;
+            height: 55px;
+        }
+
+        /* Context Menu di HP jadi Bottom Sheet agar mudah dipilih */
+        #ctx-menu {
+            position: fixed !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            top: auto !important;
+            width: 100% !important;
+            border-radius: 20px 20px 0 0 !important;
+            transform-origin: bottom center;
+            animation: slideUpMenu 0.3s ease-out forwards;
+            background: #0f172a !important;
+            border-top: 1px solid var(--gold);
+        }
+        
+        @keyframes slideUpMenu {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+    }
+
+.bar-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.bar-btn.active-paste {
+    color: #34d399 !important; /* Hijau saat ada clipboard */
+    background: rgba(52, 211, 153, 0.1);
+    animation: pulse 2s infinite;
+}
+
+.bar-btn.danger:hover {
+    color: #ef4444; /* Merah */
+    background: rgba(239, 68, 68, 0.15);
+}
+
+.bar-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.15);
+}
+.ctx-item {
+    width: 100%;
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #cbd5e1; /* text-gray-300 */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    border-radius: 4px;
+}
+.ctx-item:hover {
+    background: #d4af37; /* Gold */
+    color: #000;
+    font-weight: 600;
+}
+    </style>
+</head>
+<body class="relative">
+    <div class="texture-overlay"></div>
+
+    <div id="global-loader" class="fixed inset-0 z-[9999] bg-[#020617] flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="loader-ring"><div></div><div></div><div></div><div></div></div>
+        <p class="mt-4 text-xs font-mono text-gray-500 tracking-[0.3em] animate-pulse">SYSTEM INITIALIZING...</p>
+    </div>
+    <div id="auth-screen" class="fixed inset-0 z-[5000] flex items-center justify-center transition-all duration-700 opacity-0 hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-navy-900 via-[#050b1a] to-black z-[-1]"></div>
+        <div class="absolute inset-0 opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] z-[-1]"></div>
+        
+        <div class="glass-panel w-full max-w-md p-10 relative overflow-hidden transform transition-all duration-500 hover:scale-[1.01] border-t border-white/10 shadow-2xl">
+            <div class="absolute -top-20 -right-20 w-40 h-40 bg-gold-500 rounded-full blur-[80px] opacity-20 animate-pulse-slow"></div>
+            <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-blue-500 rounded-full blur-[80px] opacity-20 animate-pulse-slow" style="animation-delay: 1.5s;"></div>
+
+            <div class="text-center mb-10 relative z-10">
+                <div class="w-20 h-20 mx-auto bg-gradient-to-tr from-white/10 to-white/5 rounded-2xl flex items-center justify-center mb-6 border border-white/10 shadow-glow group">
+                    <i class="fa-solid fa-crown text-4xl text-gold-400 drop-shadow-[0_0_10px_rgba(212,175,55,0.5)] group-hover:scale-110 transition-transform duration-300"></i>
+                </div>
+                <h1 class="text-4xl font-serif font-bold text-white tracking-wide mb-2">CLOUDME <span class="text-gold-400">PRO</span></h1>
+                <div class="flex items-center justify-center gap-3">
+                    <div class="h-px w-8 bg-gradient-to-r from-transparent to-gold-500/50"></div>
+                    <p class="text-[10px] font-mono text-gold-200 uppercase tracking-[0.3em]">Enterprise Edition</p>
+                    <div class="h-px w-8 bg-gradient-to-l from-transparent to-gold-500/50"></div>
+                </div>
+            </div>
+
+            <form id="login-form" class="space-y-6 relative z-10 animate-fade-in" onsubmit="event.preventDefault(); auth.login()">
+                <div class="space-y-2">
+                    <label for="login-email" class="text-[10px] font-bold text-gray-400 uppercase tracking-wider ml-1">Identity Access</label>
+                    <div class="relative group">
+                        <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-gold-400 transition-colors"></i>
+                        <input type="email" id="login-email" name="email" 
+                               class="input-premium w-full pl-12 pr-4 py-3.5 rounded-xl text-sm placeholder-gray-600 focus:bg-white/5" 
+                               placeholder="admin@royalnusantara.id" 
+                               title="Masukkan Email Anda" 
+                               aria-label="Email Address" required>
+                    </div>
+                </div>
+                
+                <div class="space-y-2">
+                    <label for="login-password" class="text-[10px] font-bold text-gray-400 uppercase tracking-wider ml-1">Security Token</label>
+                    <div class="relative group">
+                        <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-gold-400 transition-colors"></i>
+                        <input type="password" id="login-password" name="password" 
+                               class="input-premium w-full pl-12 pr-4 py-3.5 rounded-xl text-sm placeholder-gray-600 focus:bg-white/5" 
+                               placeholder="••••••••••••" 
+                               title="Masukkan Token/Password" 
+                               aria-label="Password Token" required>
+                    </div>
+                </div>
+
+                <button type="submit" aria-label="Login System" class="btn-royal w-full py-4 rounded-xl text-xs font-bold tracking-widest mt-4 group">
+                    <span class="relative z-10 flex items-center justify-center gap-2">
+                        AUTHENTICATE SYSTEM <i class="fa-solid fa-arrow-right-long group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                </button>
+            </form>
+            
+            <form id="register-form" class="space-y-6 relative z-10 hidden animate-fade-in" onsubmit="event.preventDefault(); auth.register()">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider ml-1">New Identity</label>
+                    <div class="relative group">
+                        <i class="fa-solid fa-user-plus absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-green-400 transition-colors"></i>
+                        <input type="email" id="reg-email" class="input-premium w-full pl-12 pr-4 py-3.5 rounded-xl text-sm placeholder-gray-600 focus:border-green-500/50" placeholder="user@royalnusantara.id" required>
+                    </div>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider ml-1">Create Token</label>
+                    <div class="relative group">
+                        <i class="fa-solid fa-shield-halved absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-green-400 transition-colors"></i>
+                        <input type="password" id="reg-password" class="input-premium w-full pl-12 pr-4 py-3.5 rounded-xl text-sm placeholder-gray-600 focus:border-green-500/50" placeholder="Min. 6 Characters" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-royal w-full py-4 rounded-xl text-xs font-bold tracking-widest mt-4 group bg-gradient-to-r from-green-600 to-emerald-500 border-none shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                    <span class="relative z-10 flex items-center justify-center gap-2 text-white">
+                        INITIALIZE ACCOUNT <i class="fa-solid fa-check-circle group-hover:scale-110 transition-transform"></i>
+                    </span>
+                </button>
+            </form>
+
+            <div class="mt-8 text-center relative z-10">
+                <p class="text-xs text-gray-500 mb-2 font-mono" id="auth-switch-text">Ready to initialize?</p>
+                <button onclick="ui.toggleAuthMode()" class="text-[10px] font-bold text-gold-400 hover:text-white transition uppercase tracking-widest border-b border-transparent hover:border-gold-400 pb-0.5">
+                    <span id="auth-switch-btn">REQUEST ACCESS / REGISTER</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-shell" class="relative h-screen w-screen flex flex-col opacity-0 pointer-events-none transition-opacity duration-1000 overflow-hidden bg-[var(--bg-primary)]">
+        
+        <header class="h-[var(--header-height)] shrink-0 z-50 px-6 flex items-center justify-between
+                       border-b border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-md shadow-lg relative">
+            
+            <div class="flex items-center gap-5 w-64">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-cloud text-black text-xl"></i>
+                </div>
+                <div class="hidden md:block">
+                    <h2 class="text-lg font-serif font-bold text-white leading-none tracking-wide">CLOUDME</h2>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                        <span class="text-[9px] font-mono text-gold-400 uppercase tracking-widest">Enterprise</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <div class="glass-panel p-1.5 rounded-full flex items-center gap-1 shadow-2xl bg-black/20">
+                    <button id="nav-drive" onclick="ui.view('drive')" 
+                            class="px-8 py-2.5 rounded-full text-[10px] font-bold transition-all duration-300 flex items-center gap-2 btn-royal text-black shadow-lg">
+                        <i class="fa-solid fa-hard-drive text-sm"></i> 
+                        <span class="hidden sm:inline tracking-wider">DRIVE</span>
+                    </button>
+                    <button id="nav-planner" onclick="ui.view('planner')" 
+                            class="px-8 py-2.5 rounded-full text-[10px] font-bold text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check text-sm"></i> 
+                        <span class="hidden sm:inline tracking-wider">PLANNER</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="text-right hidden xl:block mr-2 group cursor-default">
+    <div id="live-clock" class="...">00:00:00</div>
+    <div class="flex flex-col items-end mt-1">
+        </div>
+</div>
+
+<button onclick="ui.openThemeModal()" aria-label="Change Theme" title="Change Theme" class="w-10 h-10 rounded-full border border-white/10 bg-white/5 hover:bg-gold-500 hover:text-black hover:border-gold-400 transition text-gray-400 flex items-center justify-center group relative">
+    <i class="fa-solid fa-palette text-sm group-hover:rotate-12 transition-transform"></i>
+    <span class="absolute -bottom-10 right-0 bg-black text-white text-[9px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap">Change Theme</span>
+</button>
+
+            <div class="flex items-center gap-4">
+                <div class="relative">
+<div class="relative group">
+    <div class="w-10 h-10 rounded-full ...">
+        </div>
+    </div>
+                    
+                    <div class="absolute top-12 right-0 w-56 glass-panel rounded-xl py-2 hidden group-hover:block animate-fade-in origin-top-right z-[100] border-gold-500/20">
+                        <div class="px-4 py-3 border-b border-white/5">
+                            <p class="text-[9px] text-gray-500 uppercase tracking-wider">Signed in as</p>
+                            <p id="user-display-email" class="text-xs font-bold text-white truncate mt-1">...</p>
+                        </div>
+                        <a href="#" onclick="drive.openSettings()" class="block px-4 py-2.5 text-xs text-gray-300 hover:bg-white/5 hover:text-gold-400 transition flex items-center gap-3">
+                            <i class="fa-solid fa-sliders"></i> Settings
+                        </a>
+                        <a href="#" onclick="auth.logout()" class="block px-4 py-2.5 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-300 transition flex items-center gap-3">
+                            <i class="fa-solid fa-power-off"></i> Disconnect
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <div class="flex-1 relative flex overflow-hidden">
+        
+        <main id="view-drive" class="flex-1 flex flex-col relative w-full h-full transition-transform duration-500">
+            
+            <div class="h-16 shrink-0 border-b border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-md flex items-center justify-between px-6 z-30">
+                
+                <div class="flex-1 mr-4 overflow-hidden mask-linear-fade">
+                    <div id="breadcrumbs" class="flex items-center gap-2 text-xs font-mono text-gray-400 whitespace-nowrap overflow-x-auto no-scrollbar pb-1">
+                        <button onclick="drive.load('root')" aria-label="Go to Root"
+                                class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-white/5 text-gold-400 font-bold transition group">
+                            <i class="fa-solid fa-server"></i> 
+                            <span class="group-hover:text-white transition-colors">ROOT</span>
+                        </button>
+                        <i class="fa-solid fa-chevron-right text-[10px] opacity-30"></i>
+                        <span class="px-2 py-1 rounded text-gray-500 cursor-default">...</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="relative group hidden sm:block">
+                        <input type="text" id="drive-search" placeholder="Search files..." title="Search Files" aria-label="Search Files"
+                               class="w-40 focus:w-64 transition-all duration-300 bg-black/20 border border-white/10 rounded-full pl-9 pr-4 py-2 text-xs text-white focus:border-gold-400 focus:bg-black/40 outline-none">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-gold-400 transition-colors"></i>
+                    </div>
+
+                    <div class="h-6 w-px bg-white/10 mx-1"></div>
+
+                    <div class="flex bg-black/20 p-1 rounded-lg border border-white/5">
+                        <button onclick="drive.setLayout('grid')" id="view-grid-btn" title="Grid View" aria-label="Tampilan Grid" class="...">
+    <i class="fa-solid fa-border-all"></i>
+</button>
+<button onclick="drive.setLayout('list')" id="view-list-btn" title="List View" aria-label="Tampilan List" class="...">
+    <i class="fa-solid fa-list-ul"></i>
+</button>
+                    </div>
+
+                    <div class="relative">
+                        <button onclick="ui.togglePlusMenu()" aria-label="Create New"
+                                class="btn-royal h-10 px-5 rounded-lg text-xs flex items-center gap-2 shadow-[0_0_15px_rgba(212,175,55,0.2)]">
+                            <i class="fa-solid fa-plus text-sm"></i> 
+                            <span class="hidden md:inline font-bold">CREATE</span>
+                        </button>
+
+                        <div id="plus-menu" class="absolute top-14 right-0 w-56 glass-panel p-2 hidden flex-col gap-1 z-[60] origin-top-right animate-fade-in shadow-2xl border-gold-500/20">
+                            <label class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 cursor-pointer group transition">
+                                <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition">
+                                    <i class="fa-solid fa-folder-plus"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-gray-200">Upload Folder</p>
+                                    <p class="text-[9px] text-gray-500">Recursive upload supported</p>
+                                </div>
+                                <input type="file" id="upload-folder-input" webkitdirectory directory multiple class="hidden" onchange="upload.handleFiles(this.files)">
+                            </label>
+
+                            <label class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 cursor-pointer group transition">
+                                <div class="w-8 h-8 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center group-hover:bg-green-500 group-hover:text-white transition">
+                                    <i class="fa-solid fa-file-arrow-up"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-gray-200">Upload File(s)</p>
+                                    <p class="text-[9px] text-gray-500">Any file type allowed</p>
+                                </div>
+                                <input type="file" id="upload-file-input" multiple class="hidden" onchange="upload.handleFiles(this.files)">
+                            </label>
+
+                            <div class="h-px bg-white/10 my-1 mx-2"></div>
+
+                            <button onclick="drive.createFolder()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 cursor-pointer group transition w-full text-left">
+                                <div class="w-8 h-8 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center group-hover:bg-gold-500 group-hover:text-black transition">
+                                    <i class="fa-solid fa-folder-closed"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-gray-200">New Folder</p>
+                                    <p class="text-[9px] text-gray-500">Create empty directory</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="h-12 shrink-0 border-b border-white/5 bg-black/10 backdrop-blur-sm flex items-center px-6 gap-2 overflow-x-auto no-scrollbar">
+                <span class="text-[10px] font-bold text-gray-500 uppercase mr-2 tracking-wider">Filters:</span>
+                
+                <button onclick="drive.setFilter('all')" id="filter-all" 
+                        class="btn-filter active px-4 py-1.5 rounded-full text-[10px] transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group"></i> ALL
+                </button>
+                <button onclick="drive.setFilter('folder')" id="filter-folder" 
+                        class="btn-filter px-4 py-1.5 rounded-full text-[10px] transition-all flex items-center gap-2 hover:bg-white/10">
+                    <i class="fa-solid fa-folder text-gold-400"></i> FOLDERS
+                </button>
+                <button onclick="drive.setFilter('image')" id="filter-image" 
+                        class="btn-filter px-4 py-1.5 rounded-full text-[10px] transition-all flex items-center gap-2 hover:bg-white/10">
+                    <i class="fa-solid fa-image text-purple-400"></i> MEDIA
+                </button>
+                <button onclick="drive.setFilter('video')" id="filter-video" 
+                        class="btn-filter px-4 py-1.5 rounded-full text-[10px] transition-all flex items-center gap-2 hover:bg-white/10">
+                    <i class="fa-solid fa-film text-red-400"></i> VIDEOS
+                </button>
+                <button onclick="drive.setFilter('document')" id="filter-document" 
+                        class="btn-filter px-4 py-1.5 rounded-full text-[10px] transition-all flex items-center gap-2 hover:bg-white/10">
+                    <i class="fa-solid fa-file-lines text-blue-400"></i> DOCS
+                </button>
+            </div>
+
+            <div id="drive-content" class="flex-1 overflow-y-auto p-6 relative custom-scrollbar scroll-smooth" 
+     ondragover="drag.onDragOver(event)" ondragleave="drag.onDragLeave(event)" ondrop="drag.onDrop(event)"
+     onmousedown="drag.startSelect(event)"
+     oncontextmenu="drive.handleBackgroundContextMenu(event)">
+                
+                <div id="drop-overlay" class="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex-col items-center justify-center border-4 border-dashed border-gold-500/50 m-4 rounded-3xl transition-all">
+                    <i class="fa-solid fa-cloud-arrow-up text-6xl text-gold-400 animate-bounce mb-4"></i>
+                    <h3 class="text-2xl font-bold text-white">Drop Files Here</h3>
+                    <p class="text-sm text-gray-400 mt-2">to upload instantly to CloudMe Pro</p>
+                </div>
+
+                <div id="section-folders" class="mb-8">
+                    <h4 class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open"></i> Folders
+                        <span id="folder-count" class="bg-white/10 text-white px-1.5 py-0.5 rounded text-[9px]">0</span>
+                    </h4>
+                    
+                    <div id="folder-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                        </div>
+                </div>
+
+                <div id="section-files">
+                    <h4 class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-file"></i> Files
+                        <span id="file-count" class="bg-white/10 text-white px-1.5 py-0.5 rounded text-[9px]">0</span>
+                    </h4>
+
+                    <div id="file-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 pb-24">
+                        </div>
+                </div>
+
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none hidden opacity-0 transition-opacity duration-500">
+                    <div class="w-40 h-40 bg-white/5 rounded-full flex items-center justify-center mb-6 border border-white/5 shadow-2xl relative">
+                        <div class="absolute inset-0 rounded-full border border-gold-500/20 animate-pulse-slow"></div>
+                        <i class="fa-solid fa-wind text-6xl text-gold-400/50"></i>
+                    </div>
+                    <h3 class="text-xl font-serif font-bold text-white">It's quiet here...</h3>
+                    <p class="text-xs text-gray-500 mt-2 font-mono">Upload files or create a folder to get started.</p>
+                    <button onclick="document.getElementById('upload-file-input').click()" class="mt-6 px-6 py-2 rounded-full border border-white/10 hover:bg-gold-500 hover:text-black hover:border-gold-500 transition text-xs font-bold pointer-events-auto">
+                        Start Uploading
+                    </button>
+                </div>
+
+                <div id="selection-box" class="fixed bg-gold-500/20 border border-gold-400 hidden z-50 pointer-events-none rounded"></div>
+            </div>
+
+           <div id="selection-bar" class="hidden"> <div class="bg-gold-500 text-black font-bold px-3 py-1.5 rounded-full text-xs min-w-[40px] text-center shadow-lg">
+        <span id="sel-count">0</span>
+    </div>
+
+    <div class="h-6 w-px bg-white/10 mx-1"></div>
+
+    <button onclick="drive.action('download')" class="bar-btn tooltip-top" data-tooltip="Download">
+        <i class="fa-solid fa-download"></i>
+    </button>
+    
+    <button onclick="drive.action('share')" class="bar-btn tooltip-top" data-tooltip="Share">
+        <i class="fa-solid fa-share-nodes"></i>
+    </button>
+    
+    <button onclick="drive.action('copy_link')" class="bar-btn tooltip-top" data-tooltip="Copy Link">
+        <i class="fa-solid fa-link"></i>
+    </button>
+
+    <button onclick="drive.action('rename')" class="bar-btn tooltip-top md:hidden" data-tooltip="Rename">
+        <i class="fa-solid fa-pen"></i>
+    </button>
+
+    <div class="h-6 w-px bg-white/10 mx-1"></div>
+
+    <button onclick="drive.action('delete')" class="bar-btn text-red-400 hover:bg-red-500/20 tooltip-top" data-tooltip="Delete">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+
+    <button onclick="drive.clearSelection()" class="w-8 h-8 ml-2 rounded-full bg-white/5 text-gray-400 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+    </button>
+</div>
+
+        </main>
+        <main id="view-planner" class="flex-1 hidden flex-col relative w-full h-full p-6 lg:p-8 bg-[var(--bg-primary)] overflow-hidden transition-all duration-500">
+            
+            <div class="flex flex-col lg:flex-row h-full gap-8 max-w-7xl mx-auto w-full">
+                
+                <div class="w-full lg:w-[400px] shrink-0 flex flex-col gap-6 animate-slide-up">
+                    
+                    <button onclick="planner.promptAdd()" 
+                            class="btn-royal w-full py-4 rounded-2xl flex items-center justify-center gap-3 shadow-lg group relative overflow-hidden">
+                        <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                        <i class="fa-solid fa-calendar-plus text-lg"></i> 
+                        <span class="font-bold tracking-widest text-sm">NEW SCHEDULE</span>
+                    </button>
+
+                    <div class="glass-panel flex-1 p-6 flex flex-col relative overflow-hidden border-gold-500/10 shadow-[0_0_30px_rgba(0,0,0,0.3)]">
+                        
+                        <div class="flex items-center justify-between mb-6 z-10">
+                            <div>
+                                <h2 id="cal-month-year" class="text-2xl font-serif font-bold text-white leading-none mb-1">...</h2>
+                                <p class="text-[10px] text-gold-400 font-mono tracking-widest uppercase">Select Date</p>
+                            </div>
+                            <button onclick="planner.toggleMode()" 
+                                    class="relative group px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:border-gold-400/50 transition">
+                                <span id="cal-mode-badge" class="text-[9px] font-bold text-gray-300 group-hover:text-gold-400 transition uppercase">MASEHI</span>
+                                <div class="absolute inset-0 bg-gold-400/5 rounded-lg opacity-0 group-hover:opacity-100 transition"></div>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between mb-4 z-10">
+                            <button onclick="planner.nav(-1)" class="cal-nav-btn w-8 h-8 rounded-full bg-white/5 hover:bg-gold-500 hover:text-black flex items-center justify-center transition border border-white/5">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                            <span id="cal-nav-label" class="text-xs font-bold text-gray-400 tracking-wider">NAVIGATION</span>
+                            <button onclick="planner.nav(1)" class="cal-nav-btn w-8 h-8 rounded-full bg-white/5 hover:bg-gold-500 hover:text-black flex items-center justify-center transition border border-white/5">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                        </div>
+
+                       <div id="cal-day-headers" class="grid grid-cols-7 gap-2 mb-2 text-center z-10">
+                            <div class="text-[9px] font-bold text-gray-500 uppercase">Min</div>
+                            <div class="text-[9px] font-bold text-gray-500 uppercase">Sen</div>
+                            <div class="text-[9px] font-bold text-gray-500 uppercase">Sel</div>
+                            <div class="text-[9px] font-bold text-gray-500 uppercase">Rab</div>
+                            <div class="text-[9px] font-bold text-gray-500 uppercase">Kam</div>
+                            <div class="text-[9px] font-bold text-gray-500 uppercase">Jum</div>
+                            <div class="text-[9px] font-bold text-gold-500 uppercase">Sab</div>
+                        </div>
+
+                        <div id="cal-grid" class="grid grid-cols-7 gap-2 flex-1 content-start relative z-10 font-sans">
+                            </div>
+
+                        <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex flex-col min-h-0 glass-panel rounded-3xl p-1 animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="h-full flex flex-col bg-black/20 rounded-[20px] overflow-hidden">
+                        
+                        <div class="h-20 flex items-center justify-between px-8 border-b border-white/5 bg-white/5 backdrop-blur-md shrink-0">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg text-white">
+                                    <i class="fa-solid fa-list-check"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">Agenda</h3>
+                                    <p class="text-[10px] text-gray-400 font-mono uppercase tracking-wider" id="agenda-subtitle">Upcoming Events</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex bg-black/40 p-1 rounded-lg">
+                                <button class="px-4 py-1.5 rounded text-[10px] font-bold bg-white/10 text-white shadow">All</button>
+                            </div>
+                        </div>
+
+                        <div id="planner-list" class="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar scroll-smooth relative">
+                            <div id="planner-empty" class="absolute inset-0 flex flex-col items-center justify-center text-gray-600 opacity-0 transition-opacity">
+                                <div class="w-24 h-24 rounded-full bg-white/5 flex items-center justify-center mb-4">
+                                    <i class="fa-regular fa-calendar-xmark text-4xl opacity-50"></i>
+                                </div>
+                                <p class="text-sm font-bold text-gray-500">No events scheduled.</p>
+                                <button onclick="planner.promptAdd()" class="mt-2 text-xs text-gold-400 hover:underline">Add First Event</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+  <div id="ctx-menu" class="fixed z-[9999] glass-panel w-56 hidden flex-col py-1.5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] border-gold-500/30 animate-fade-in origin-top-left backdrop-blur-xl bg-[#0a0a0a]/90">
+    <div class="px-4 py-2 border-b border-white/5 mb-1">
+        <p id="ctx-title" class="text-[10px] font-bold text-gray-400 uppercase truncate">Options</p>
+    </div>
+
+    <button onclick="drive.action('preview')" class="ctx-item group ctx-file-only">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-eye text-gold-400 group-hover:text-black"></i></span>
+        Preview
+    </button>
+    <button onclick="drive.publishAsWeb()" class="ctx-item group ctx-file-only text-emerald-400">
+    <span class="w-6 flex justify-center"><i class="fa-solid fa-globe group-hover:text-black"></i></span>
+    Publish as Web
+</button>
+    <button onclick="drive.action('download')" class="ctx-item group ctx-file-only">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-download text-blue-400 group-hover:text-black"></i></span>
+        Download
+    </button>
+    <button onclick="drive.action('share')" class="ctx-item group ctx-file-only">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-share-nodes text-green-400 group-hover:text-black"></i></span>
+        Share
+    </button>
+    
+    <div class="h-px bg-white/10 my-1 mx-2 ctx-file-only"></div>
+    
+    <button onclick="drive.action('cut')" class="ctx-item group ctx-file-only">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-scissors text-gray-400 group-hover:text-black"></i></span>
+        Cut
+    </button>
+    <button onclick="drive.action('copy')" class="ctx-item group ctx-file-only">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-copy text-gray-400 group-hover:text-black"></i></span>
+        Copy
+    </button>
+
+    <button onclick="drive.action('paste')" id="ctx-btn-paste" class="ctx-item group hidden">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-paste text-white group-hover:text-black"></i></span>
+        Paste Here
+    </button>
+
+    <button onclick="drive.createFolder()" id="ctx-btn-new-folder" class="ctx-item group hidden">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-folder-plus text-gold-400 group-hover:text-black"></i></span>
+        New Folder
+    </button>
+
+    <div class="h-px bg-white/10 my-1 mx-2 ctx-file-only"></div>
+    
+    <button onclick="drive.action('rename')" class="ctx-item group ctx-file-only">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-pen text-gray-400 group-hover:text-black"></i></span>
+        Rename
+    </button>
+    <button onclick="drive.action('move')" class="ctx-item group ctx-file-only">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-folder-tree text-gray-400 group-hover:text-black"></i></span>
+        Move to...
+    </button>
+    
+    <div class="h-px bg-white/10 my-1 mx-2 ctx-file-only"></div>
+    
+    <button onclick="drive.action('delete')" class="ctx-item group text-red-400 hover:bg-red-500 hover:text-white ctx-file-only">
+        <span class="w-6 flex justify-center"><i class="fa-solid fa-trash"></i></span>
+        Delete
+    </button>
+</div>
+       
+</div>
+
+    <div id="preview-modal" class="fixed inset-0 z-[9000] bg-black/95 hidden flex-col animate-fade-in backdrop-blur-sm">
+        <div class="h-16 flex items-center justify-between px-6 bg-[#0f172a] border-b border-white/10 shrink-0">
+            <div class="flex items-center gap-4 text-white overflow-hidden">
+                <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+                    <i id="preview-icon" class="fa-solid fa-file"></i>
+                </div>
+                <div>
+                    <h3 id="preview-filename" class="text-sm font-bold truncate max-w-[200px] md:max-w-md">filename.ext</h3>
+                    <p class="text-[10px] text-gray-500 uppercase">Preview Mode</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="drive.downloadCurrentPreview()" class="btn-royal px-4 py-2 rounded text-[10px] font-bold">
+                    DOWNLOAD
+                </button>
+                <button onclick="ui.closePreview()" class="w-10 h-10 rounded bg-white/5 hover:bg-white/20 text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div id="preview-content" class="flex-1 overflow-auto flex items-center justify-center p-4 relative">
+            <div class="loader-ring absolute" id="preview-loader"><div></div><div></div><div></div><div></div></div>
+            </div>
+    </div>
+
+    <div id="upload-widget" class="fixed bottom-6 right-6 w-96 glass-panel z-[8000] hidden flex-col shadow-2xl border-t border-gold-500/30 animate-slide-up bg-[#0b1021]">
+        
+        <div class="h-10 flex items-center justify-between px-4 border-b border-white/5 bg-white/5 cursor-pointer" onclick="ui.toggleUploadDetails()">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                <span class="text-xs font-bold text-white">Uploading <span id="up-count">0</span> items</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <i id="up-caret" class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform"></i>
+                <button onclick="event.stopPropagation(); ui.cancelUpload()" class="text-gray-500 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+
+        <div id="up-list" class="max-h-60 overflow-y-auto p-2 space-y-1 custom-scrollbar transition-all duration-300">
+            </div>
+
+        <div class="p-3 bg-black/20">
+            <div class="flex justify-between text-[9px] text-gray-400 mb-1 font-mono">
+                <span id="up-status">Processing...</span>
+                <span id="up-percent">0%</span>
+            </div>
+            <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                <div id="up-bar" class="h-full bg-gradient-to-r from-gold-600 to-gold-400 w-0 transition-all duration-200"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="fixed inset-0 z-[9500] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl relative animate-fade-in bg-[#0f172a]">
+            
+            <div class="h-16 border-b border-white/5 flex items-center justify-between px-8">
+                <h2 class="text-xl font-serif font-bold text-white"><i class="fa-solid fa-sliders text-gold-400 mr-2"></i> Settings</h2>
+                <button onclick="ui.closeSettings()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-8 custom-scrollbar">
+                
+                <div class="mb-8">
+                    <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-4 border-b border-white/5 pb-2">Appearance</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="theme-grid">
+                        </div>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-4 border-b border-white/5 pb-2">Data Management</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5">
+                            <div>
+                                <h4 class="text-sm font-bold text-white">Backup Metadata</h4>
+                                <p class="text-[10px] text-gray-500">Export folder structure and file references to JSON.</p>
+                            </div>
+                            <button onclick="drive.backupData()" class="btn-royal px-4 py-2 rounded text-xs font-bold shadow-lg">
+                                <i class="fa-solid fa-download mr-2"></i> EXPORT
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5">
+                            <div>
+                                <h4 class="text-sm font-bold text-white">Restore Data</h4>
+                                <p class="text-[10px] text-gray-500">Import previously exported JSON backup.</p>
+                            </div>
+                            <button onclick="document.getElementById('restore-input').click()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-bold shadow-lg transition">
+                                <i class="fa-solid fa-upload mr-2"></i> IMPORT
+                            </button>
+                            <input type="file" id="restore-input" accept=".json" class="hidden" onchange="drive.restoreData(this)">
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-red-500/5 rounded-xl border border-red-500/20">
+                            <div>
+                                <h4 class="text-sm font-bold text-red-400">Clear Local Cache</h4>
+                                <p class="text-[10px] text-gray-500">Remove temporary data. Safe to perform.</p>
+                            </div>
+                            <button onclick="drive.clearCache()" class="px-4 py-2 border border-red-500/50 text-red-400 hover:bg-red-500 hover:text-white rounded text-xs font-bold transition">
+                                CLEAR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <script>
+        /**
+         * CLOUDME PRO ENTERPRISE - FRONTEND CORE V3.0
+         * ===========================================
+         * Integration: Cloudflare Worker V3.0 + Supabase Auth
+         */
+
+        // --- A. GLOBAL CONFIGURATION ---
+        const CONFIG = {
+            // URL Worker Anda (Pastikan tidak ada slash di akhir)
+            API_URL: 'https://cmpsrver.masiis.workers.dev', 
+            
+            // Konfigurasi Supabase (Sesuai Dashboard Anda)
+            SB_URL: 'https://mqhbosriukwgsbvtdycn.supabase.co',
+            SB_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1xaGJvc3JpdWt3Z3NidnRkeWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU0MTg5MjEsImV4cCI6MjA4MDk5NDkyMX0.yAcKdiz4ovl2Y7wHzWHQaPOGfEJydqftSNPSX2iOBBw',
+            
+            // Upload Settings (Harus cocok dengan Worker)
+            CHUNK_SIZE: 10 * 1024 * 1024, // 10MB Chunks
+            MAX_RETRIES: 3
+        };
+
+        // --- FIX: Custom Storage Adapter (Memory Fallback) ---
+        // Kode ini membuat login tetap jalan meski Browser memblokir Cookies/LocalStorage
+        const memoryStorage = {
+            store: {},
+            getItem: function(key) { return this.store[key] || null; },
+            setItem: function(key, value) { this.store[key] = value; },
+            removeItem: function(key) { delete this.store[key]; }
+        };
+
+        const getStorage = () => {
+            try {
+                // Cek apakah LocalStorage diizinkan browser
+                if (typeof window !== 'undefined' && window.localStorage) {
+                    const key = '__storage_test__';
+                    window.localStorage.setItem(key, key);
+                    window.localStorage.removeItem(key);
+                    return window.localStorage;
+                }
+            } catch (e) {
+                console.warn('LocalStorage blocked. Switching to MemoryStorage.');
+            }
+            return memoryStorage; // Pakai RAM jika disk diblokir
+        };
+
+        // Initialize Supabase Client dengan Konfigurasi Anti-Blokir
+        const sb = supabase.createClient(CONFIG.SB_URL, CONFIG.SB_KEY, {
+            auth: {
+                storage: getStorage(),
+                autoRefreshToken: true,
+                persistSession: true,
+                detectSessionInUrl: true
+            }
+        });
+
+        // --- B. GLOBAL STATE MANAGEMENT ---
+        const state = {
+            // Auth State
+            token: null,
+            user: null,
+            
+            // Drive State
+            folder: 'root',
+            breadcrumbs: [{id: 'root', name: 'HOME'}],
+            selection: new Set(), // Set of selected IDs
+            viewMode: 'grid', // 'grid' | 'list'
+            filter: null, // 'image' | 'video' | 'document' | null
+            
+            // Planner State
+            plannerMode: 'masehi', // 'masehi' | 'jawa' | 'hijri'
+            currentDate: new Date(),
+            
+            // System State
+            theme: localStorage.getItem('theme') || 'midnight-sapphire',
+            uploadQueue: [],
+            isUploading: false,
+
+            // Clipboard State (New Feature: Cut/Copy/Paste)
+            clipboard: {
+                mode: null, // 'copy' | 'cut' | null
+                items: []   // Array of IDs
+            }
+        };
+
+        // --- C. UTILITIES ---
+        const utils = {
+            // Format Bytes to Readable String
+            formatSize: (bytes) => {
+                if (bytes === 0) return '0 B';
+                const k = 1024;
+                const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            },
+
+            // Format Date (ID Locale)
+            formatDate: (isoString) => {
+                return new Date(isoString).toLocaleDateString('id-ID', {
+                    day: 'numeric', month: 'short', year: 'numeric'
+                });
+            },
+
+            // Safe API Fetch Wrapper
+            fetch: async (endpoint, options = {}) => {
+                const headers = {
+                    'Authorization': `Bearer ${state.token}`,
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                };
+
+                // Remove Content-Type for FormData (Uploads)
+                if (options.body instanceof FormData || options.body instanceof Blob || options.body instanceof Uint8Array) {
+                    delete headers['Content-Type'];
+                }
+
+                try {
+                    const response = await fetch(`${CONFIG.API_URL}${endpoint}`, {
+                        ...options,
+                        headers
+                    });
+
+                    // Handle Auth Errors Automatically
+                    if (response.status === 401) {
+                        console.warn('[API] Token Expired. Logging out...');
+                        await auth.logout();
+                        throw new Error('Session Expired');
+                    }
+
+                    // Handle Rate Limits or Maintenance
+                    if (response.status === 503) {
+                        Swal.fire('System Maintenance', 'Server is currently under maintenance.', 'warning');
+                        throw new Error('Maintenance Mode');
+                    }
+
+                    const data = await response.json();
+                    
+                    if (!data.success && !options.skipError) {
+                        throw new Error(data.error?.message || 'Unknown API Error');
+                    }
+
+                    return data;
+
+                } catch (e) {
+                    console.error(`[API FAIL] ${endpoint}:`, e);
+                    if (!options.silent) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Operation Failed',
+                            text: e.message,
+                            background: '#020617',
+                            color: '#fff'
+                        });
+                    }
+                    throw e;
+                }
+            },
+
+            // Debounce Function
+            debounce: (func, wait) => {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+        };
+
+        // --- D. AUTHENTICATION CONTROLLER ---
+        const auth = {
+            // 1. Initialize Session
+            init: async () => {
+                try {
+                    // Check local session first
+                    const { data } = await sb.auth.getSession();
+                    
+                    if (data.session) {
+                        await auth.success(data.session);
+                    } else {
+                        auth.showLogin();
+                    }
+                } catch (e) {
+                    console.error("Auth Init Error:", e);
+                    auth.showLogin();
+                } finally {
+                    // Hide Global Loader
+                    const loader = document.getElementById('global-loader');
+                    loader.style.opacity = '0';
+                    setTimeout(() => loader.remove(), 500);
+                }
+            },
+
+            // 2. Show Login Screen
+            showLogin: () => {
+                document.getElementById('auth-screen').classList.remove('hidden');
+                // Trigger reflow
+                void document.getElementById('auth-screen').offsetWidth;
+                document.getElementById('auth-screen').style.opacity = '1';
+                document.getElementById('app-shell').style.opacity = '0';
+                document.getElementById('app-shell').style.pointerEvents = 'none';
+            },
+
+            // 3. Login Action
+            login: async () => {
+                const email = document.getElementById('login-email').value.trim();
+                const password = document.getElementById('login-password').value.trim();
+
+                if (!email || !password) {
+                    return Swal.fire({
+                        icon: 'warning',
+                        title: 'Input Required',
+                        text: 'Please enter your Identity and Token.',
+                        background: '#020617', color: '#fff'
+                    });
+                }
+
+                // UI Loading State
+                const btn = document.querySelector('#login-form button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> VERIFYING...';
+                btn.disabled = true;
+
+                try {
+                    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+                    if (error) throw error;
+                    
+                    await auth.success(data.session);
+
+                } catch (e) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Access Denied',
+                        text: e.message === 'Invalid login credentials' ? 'Identity or Token incorrect.' : e.message,
+                        background: '#020617', color: '#fff'
+                    });
+                } finally {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            },
+
+            // 4. Register Action (Feature 14)
+            register: async () => {
+                const email = document.getElementById('reg-email').value.trim();
+                const password = document.getElementById('reg-password').value.trim();
+
+                if (password.length < 6) {
+                    return Swal.fire('Weak Token', 'Security Token must be at least 6 characters.', 'warning');
+                }
+
+                const btn = document.querySelector('#register-form button');
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> INITIALIZING...';
+                btn.disabled = true;
+
+                try {
+                    const { data, error } = await sb.auth.signUp({ email, password });
+
+                    if (error) throw error;
+
+                    // Feature 15: "Thanks, Login Now" UX
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Identity Initialized',
+                        text: 'Thanks! Please check your email for verification, then you can login.',
+                        background: '#020617', color: '#fff',
+                        confirmButtonColor: '#d4af37'
+                    }).then(() => {
+                        ui.toggleAuthMode(); // Switch back to login
+                    });
+
+                } catch (e) {
+                    Swal.fire('Registration Failed', e.message, 'error');
+                } finally {
+                    btn.innerHTML = '<span class="relative z-10 flex items-center justify-center gap-2 text-white">INITIALIZE ACCOUNT <i class="fa-solid fa-check-circle"></i></span>';
+                    btn.disabled = false;
+                }
+            },
+
+            // 5. Success Handler
+            success: async (session) => {
+                state.token = session.access_token;
+                state.user = session.user;
+
+                // Update UI
+                document.getElementById('user-display-email').innerText = session.user.email;
+                
+                // Hide Auth Screen
+                const authScreen = document.getElementById('auth-screen');
+                authScreen.style.opacity = '0';
+                setTimeout(() => authScreen.classList.add('hidden'), 700);
+
+                // Show App Shell
+                const appShell = document.getElementById('app-shell');
+                appShell.classList.remove('pointer-events-none');
+                appShell.style.opacity = '1';
+
+                // Initialize Modules
+                ui.applyTheme(state.theme);
+                await drive.load('root');
+                planner.init();
+                
+                // Check Server Health (Optional)
+                utils.fetch('/api/health', { silent: true }).catch(console.warn);
+            },
+
+            // 6. Logout Action
+            logout: async () => {
+                await sb.auth.signOut();
+                state.token = null;
+                state.user = null;
+                window.location.reload();
+            },
+
+            // Helper: Request Password Reset
+            resetPassword: async () => {
+                const { value: email } = await Swal.fire({
+                    title: 'Reset Token',
+                    input: 'email',
+                    inputPlaceholder: 'Enter your identity email',
+                    background: '#020617', color: '#fff'
+                });
+
+                if (email) {
+                    const { error } = await sb.auth.resetPasswordForEmail(email);
+                    if (!error) Swal.fire('Check Email', 'Password reset link sent.', 'info');
+                }
+            }
+        };
+        // --- E. DRIVE CONTROLLER (FILE EXPLORER LOGIC) ---
+        const drive = {
+            // 1. Load Content from Worker
+            load: async (folderId = 'root') => {
+                // Update State
+                state.folder = folderId;
+                
+                // Show Loading Skeleton (Optional: Add skeleton logic here)
+                const grid = document.getElementById(state.viewMode === 'grid' ? 'file-grid' : 'file-grid'); 
+                // Note: Simplified selector, real app might toggle classes
+                
+                try {
+                    // Prepare URL Params
+                    const params = new URLSearchParams({ folderId });
+                    if (state.filter) params.append('filter', state.filter);
+                    
+                    const data = await utils.fetch(`/api/content?${params.toString()}`);
+                    
+                    // Update UI
+                    drive.render(data);
+                    drive.renderBreadcrumbs();
+                    drive.clearSelection();
+
+                } catch (e) {
+                    console.error("Load Failed:", e);
+                }
+            },
+
+            // 2. Render View (Grid vs List)
+            render: (data) => {
+                const folderContainer = document.getElementById('folder-grid');
+                const fileContainer = document.getElementById('file-grid');
+                const emptyState = document.getElementById('empty-state');
+                const sectionFolders = document.getElementById('section-folders');
+                
+                // Clear Containers
+                folderContainer.innerHTML = '';
+                fileContainer.innerHTML = '';
+
+                const hasFolders = data.folders && data.folders.length > 0;
+                const hasFiles = data.files && data.files.length > 0;
+
+                // Handle Empty State
+                if (!hasFolders && !hasFiles) {
+                    emptyState.classList.remove('hidden');
+                    setTimeout(() => emptyState.classList.remove('opacity-0'), 100);
+                    sectionFolders.classList.add('hidden');
+                    return;
+                }
+                
+                emptyState.classList.add('hidden');
+                emptyState.classList.add('opacity-0');
+
+                // Render Folders
+                if (hasFolders) {
+                    sectionFolders.classList.remove('hidden');
+                    document.getElementById('folder-count').innerText = data.folders.length;
+                    
+                    data.folders.forEach(f => {
+                        const el = drive.createCard(f, 'folder');
+                        folderContainer.appendChild(el);
+                    });
+                } else {
+                    sectionFolders.classList.add('hidden');
+                }
+
+                // Render Files
+                if (hasFiles) {
+                    document.getElementById('file-count').innerText = data.files.length;
+                    
+                    data.files.forEach(f => {
+                        const el = drive.createCard(f, 'file');
+                        fileContainer.appendChild(el);
+                    });
+                }
+            },
+
+            // 3. Card Creator Factory (UPDATED: WITH THUMBNAIL PREVIEW)
+            createCard: (item, type) => {
+                const isFolder = type === 'folder';
+                const el = document.createElement('div');
+                
+                // Base Classes
+                el.className = `file-card relative group select-none transition-all duration-300 animate-fade-in`;
+                el.dataset.id = isFolder ? item.id : item.file_id;
+                el.dataset.type = type;
+
+                // Event Listeners
+                el.onclick = (e) => drive.handleItemClick(e, item, type);
+                el.ondblclick = () => isFolder ? drive.openFolder(item.id, item.name) : drive.preview(item);
+                el.oncontextmenu = (e) => drive.handleContextMenu(e, item, type);
+
+                // --- VIEW MODE: GRID ---
+                if (state.viewMode === 'grid') {
+                    if (isFolder) {
+                        // TAMPILAN FOLDER (Tetap Sama)
+                        el.className += " glass-panel p-4 h-32 flex flex-col items-center justify-center cursor-pointer hover:bg-white/5 border border-transparent hover:border-gold-500/30";
+                        el.innerHTML = `
+                            <div class="relative mb-2 transition-transform group-hover:scale-110 duration-300">
+                                <i class="fa-solid fa-folder text-4xl text-gold-400 drop-shadow-lg"></i>
+                            </div>
+                            <span class="text-xs font-bold text-gray-300 text-center truncate w-full px-2 group-hover:text-white transition-colors">${item.name}</span>
+                            <span class="text-[9px] text-gray-600 mt-1 font-mono">${utils.formatDate(item.created_at)}</span>
+                        `;
+                    } else {
+                        // TAMPILAN FILE (MODIFIED: PREVIEW IMAGE/VIDEO)
+                        el.className += " glass-panel h-40 flex flex-col cursor-pointer hover:bg-white/5 border border-transparent hover:border-blue-500/30 overflow-hidden relative";
+                        
+                        const mime = item.mime_type || '';
+                        const fileUrl = `${CONFIG.API_URL}/api/download?fileId=${item.file_id}&token=${state.token}&preview=true`;
+                        
+                        let visualContent = '';
+                        let isMedia = false;
+
+                        // A. JIKA GAMBAR -> Tampilkan <img>
+                        if (mime.startsWith('image/')) {
+                            isMedia = true;
+                            // loading="lazy" agar browser tidak berat saat load banyak gambar
+                            visualContent = `<img src="${fileUrl}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-80 group-hover:opacity-100" />`;
+                        } 
+                        // B. JIKA VIDEO -> Tampilkan <video> (Thumbnail frame pertama)
+                        else if (mime.startsWith('video/')) {
+                            isMedia = true;
+                            // #t=0.1 mengambil frame di detik ke-0.1 sebagai thumbnail
+                            visualContent = `
+                                <video src="${fileUrl}#t=0.1" preload="metadata" class="w-full h-full object-cover opacity-80 group-hover:opacity-100"></video>
+                                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <div class="w-8 h-8 bg-black/50 rounded-full flex items-center justify-center backdrop-blur-sm">
+                                        <i class="fa-solid fa-play text-white text-xs ml-0.5"></i>
+                                    </div>
+                                </div>
+                            `;
+                        } 
+                        // C. FILE LAIN -> Tampilkan Ikon (Default lama)
+                        else {
+                            const icon = drive.getIcon(mime);
+                            visualContent = `
+                                <div class="w-full h-full flex flex-col items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors p-4">
+                                    <i class="fa-solid ${icon.cls} text-4xl ${icon.color} mb-2 group-hover:scale-110 transition-transform"></i>
+                                    <div class="px-2 py-1 bg-black/40 rounded text-[9px] font-bold text-gray-400 uppercase tracking-wider">${mime.split('/')[1] || 'FILE'}</div>
+                                </div>
+                            `;
+                        }
+
+                        // Render HTML Gabungan (Visual + Overlay Judul di Bawah)
+                        el.innerHTML = `
+                            <div class="absolute inset-0 bg-black/50">
+                                ${visualContent}
+                            </div>
+                            
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity"></div>
+
+                            <div class="absolute bottom-0 left-0 right-0 p-3 z-10">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-[10px] font-bold text-gray-200 truncate group-hover:text-blue-400 transition-colors">${item.filename || item.file_name}</p>
+                                        <p class="text-[9px] text-gray-500 font-mono mt-0.5">${utils.formatSize(item.size || item.file_size)}</p>
+                                    </div>
+                                    <button onclick="event.stopPropagation(); drive.showCtxMenu(event, '${item.file_id}', 'file')" class="text-gray-400 hover:text-white transition opacity-0 group-hover:opacity-100 w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center">
+                                        <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } 
+                // --- VIEW MODE: LIST (Tetap Sederhana) ---
+                else {
+                    el.className += " flex items-center gap-4 p-3 border-b border-white/5 hover:bg-white/5";
+                    
+                    let iconHtml = '';
+                    const mime = item.mime_type || '';
+                    
+                    // Di List view, kita bisa pakai thumbnail kecil (avatar) untuk gambar
+                    if (!isFolder && mime.startsWith('image/')) {
+                         const fileUrl = `${CONFIG.API_URL}/api/download?fileId=${item.file_id}&token=${state.token}&preview=true`;
+                         iconHtml = `<img src="${fileUrl}" class="w-8 h-8 rounded object-cover bg-black/30">`;
+                    } else {
+                        const icon = isFolder ? { cls: 'fa-folder', color: 'text-gold-400' } : drive.getIcon(mime);
+                        iconHtml = `<div class="w-8 flex justify-center"><i class="fa-solid ${icon.cls} ${icon.color} text-lg"></i></div>`;
+                    }
+                    
+                    el.innerHTML = `
+                        ${iconHtml}
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold text-gray-200 truncate">${isFolder ? item.name : (item.filename || item.file_name)}</p>
+                        </div>
+                        <div class="w-24 text-[10px] text-gray-500 font-mono text-right">${isFolder ? '-' : utils.formatSize(item.size || item.file_size)}</div>
+                        <div class="w-32 text-[10px] text-gray-500 text-right hidden sm:block">${utils.formatDate(isFolder ? item.created_at : item.uploaded_at)}</div>
+                    `;
+                }
+
+                return el;
+            },
+            // --- FUNGSI YANG HILANG (WAJIB ADA) ---
+            
+            // --- 1. PREVIEW HANDLER (OFFICE DUAL MODE, MEDIA, PDF) ---
+            preview: (item) => {
+                const modal = document.getElementById('preview-modal');
+                const title = document.getElementById('preview-filename');
+                const content = document.getElementById('preview-content');
+                
+                // Simpan item untuk download
+                drive.currentItem = item; 
+
+                // Reset & Show Modal
+                content.innerHTML = '<div class="loader-ring"><div></div><div></div><div></div><div></div></div>';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                
+                // Ambil Nama & Ekstensi untuk deteksi yang lebih akurat
+                const filename = item.filename || item.name || item.file_name;
+                title.innerText = filename;
+                
+                const mime = (item.mime_type || '').toLowerCase();
+                const ext = filename.split('.').pop().toLowerCase();
+                
+                const fileUrl = `${CONFIG.API_URL}/api/download?fileId=${item.file_id}&token=${state.token}&preview=true`;
+                const publicUrl = encodeURIComponent(fileUrl); 
+
+                // --- LOGIKA DETEKSI TIPE FILE (MIME + EKSTENSI) ---
+
+                // A. GAMBAR
+                if (mime.startsWith('image/') || ['jpg','jpeg','png','gif','webp','svg'].includes(ext)) {
+                    content.innerHTML = `<img src="${fileUrl}" class="max-w-full max-h-full rounded-lg shadow-2xl object-contain select-none">`;
+                } 
+                // B. VIDEO
+                else if (mime.startsWith('video/') || ['mp4','webm','ogg','mov'].includes(ext)) {
+                    content.innerHTML = `<video controls autoplay class="max-w-full max-h-full rounded-lg"><source src="${fileUrl}" type="${mime || 'video/mp4'}"></video>`;
+                } 
+                // C. AUDIO
+                else if (mime.startsWith('audio/') || ['mp3','wav'].includes(ext)) {
+                    content.innerHTML = `<div class="p-10 text-center"><i class="fa-solid fa-music text-6xl text-pink-400 mb-6 animate-pulse"></i><audio controls class="w-full"><source src="${fileUrl}" type="${mime || 'audio/mpeg'}"></audio></div>`;
+                }
+                // D. PDF
+                else if (mime === 'application/pdf' || ext === 'pdf') {
+                    content.innerHTML = `<iframe src="${fileUrl}" class="w-full h-full border-0 bg-white rounded"></iframe>`;
+                }
+                // E. WORD (DOC/DOCX) -> DUAL MODE
+                else if (mime.includes('word') || mime.includes('doc') || ['doc', 'docx'].includes(ext)) {
+                    drive.renderOfficeSwitcher(content, item, 'word');
+                }
+                // F. EXCEL (XLS/XLSX) -> DUAL MODE
+                else if (mime.includes('spreadsheet') || mime.includes('excel') || mime.includes('sheet') || ['xls', 'xlsx', 'csv'].includes(ext)) {
+                    drive.renderOfficeSwitcher(content, item, 'excel');
+                }
+                // G. POWERPOINT -> GOOGLE ONLY
+                else if (mime.includes('presentation') || mime.includes('powerpoint') || ['ppt', 'pptx'].includes(ext)) {
+                    content.innerHTML = `
+                        <iframe src="https://docs.google.com/gview?url=${publicUrl}&embedded=true" class="w-full h-full border-0 bg-white rounded"></iframe>
+                    `;
+                }
+                // H. FALLBACK
+                else {
+                    content.innerHTML = `
+                        <div class="text-center">
+                            <i class="fa-solid fa-file-circle-question text-6xl text-gray-500 mb-4"></i>
+                            <p class="text-gray-400 mb-4">Preview not supported via browser.</p>
+                            <button onclick="drive.downloadCurrentPreview()" class="btn-royal px-6 py-2 rounded text-xs">DOWNLOAD FILE</button>
+                        </div>`;
+                }
+            },
+
+            // --- 2. HELPER: OFFICE SWITCHER UI ---
+            renderOfficeSwitcher: (container, item, type) => {
+                // Render Container dengan Pilihan Mode
+                container.innerHTML = `
+                    <div class="flex flex-col w-full h-full bg-white rounded-lg overflow-hidden shadow-2xl">
+                        <div class="flex items-center gap-3 p-3 bg-gray-100 border-b border-gray-300 text-black shrink-0 z-10">
+                            <span class="text-xs font-bold text-gray-500 uppercase mr-2"><i class="fa-solid fa-eye"></i> View Mode:</span>
+                            
+                            <button onclick="drive.switchOfficeView('${type}', 'native', '${item.file_id}')" id="btn-view-native" class="px-4 py-2 text-xs font-bold rounded shadow transition flex items-center gap-2">
+                                <i class="fa-solid fa-code"></i> ${type === 'word' ? 'Text View (Copyable)' : 'Table View (Copyable)'}
+                            </button>
+                            
+                            <button onclick="drive.switchOfficeView('${type}', 'google', '${item.file_id}')" id="btn-view-google" class="px-4 py-2 text-xs font-bold rounded shadow transition flex items-center gap-2">
+                                <i class="fa-brands fa-google"></i> Layout View
+                            </button>
+                        </div>
+                        <div id="office-viewer-body" class="flex-1 overflow-auto relative bg-white text-black p-4">
+                            <div class="flex items-center justify-center h-full"><div class="loader-ring"><div></div><div></div><div></div><div></div></div></div>
+                        </div>
+                    </div>
+                `;
+
+                // Default ke Native JS agar cepat & bisa copy-paste
+                drive.switchOfficeView(type, 'native', item.file_id);
+            },
+
+            // --- 3. HELPER: EKSEKUSI VIEW SWITCH ---
+            switchOfficeView: async (type, mode, fileId) => {
+                const body = document.getElementById('office-viewer-body');
+                const btnNative = document.getElementById('btn-view-native');
+                const btnGoogle = document.getElementById('btn-view-google');
+
+                if(!body) return;
+
+                // Update Style Tombol
+                const activeClass = "bg-blue-600 text-white ring-2 ring-blue-300";
+                const inactiveClass = "bg-gray-200 text-gray-600 hover:bg-gray-300";
+
+                if (mode === 'native') {
+                    btnNative.className = `px-4 py-2 text-xs font-bold rounded shadow transition flex items-center gap-2 ${activeClass}`;
+                    btnGoogle.className = `px-4 py-2 text-xs font-bold rounded shadow transition flex items-center gap-2 ${inactiveClass}`;
+                } else {
+                    btnGoogle.className = `px-4 py-2 text-xs font-bold rounded shadow transition flex items-center gap-2 ${activeClass}`;
+                    btnNative.className = `px-4 py-2 text-xs font-bold rounded shadow transition flex items-center gap-2 ${inactiveClass}`;
+                }
+
+                const fileUrl = `${CONFIG.API_URL}/api/download?fileId=${fileId}&token=${state.token}&preview=true`;
+
+                // MODE 1: GOOGLE PREVIEW
+                if (mode === 'google') {
+                    const publicUrl = encodeURIComponent(fileUrl);
+                    // Gunakan gview embedded
+                    body.innerHTML = `<iframe src="https://docs.google.com/gview?url=${publicUrl}&embedded=true" class="w-full h-full border-0"></iframe>`;
+                    return;
+                }
+
+                // MODE 2: NATIVE JS (Mammoth / SheetJS)
+                body.innerHTML = '<div class="flex items-center justify-center h-full text-gray-400"><i class="fa-solid fa-circle-notch fa-spin text-3xl"></i></div>';
+                
+                try {
+                    // Fetch blob/arraybuffer manual
+                    const res = await fetch(fileUrl);
+                    if (!res.ok) throw new Error('Failed to download file for preview');
+                    const arrayBuffer = await res.arrayBuffer();
+
+                    if (type === 'word') {
+                        // MAMMOTH JS (Word to HTML)
+                        if (typeof mammoth === 'undefined') throw new Error('Mammoth JS library not loaded');
+                        
+                        const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
+                        if (result.value) {
+                            // Style khusus agar mirip kertas dokumen
+                            body.innerHTML = `
+                                <div class="max-w-[800px] mx-auto bg-white shadow-lg p-10 min-h-screen" style="user-select: text;">
+                                    <div class="prose prose-sm max-w-none text-black">${result.value}</div>
+                                </div>`;
+                        } else {
+                            throw new Error('Document is empty or cannot be parsed.');
+                        }
+                    } 
+                    else if (type === 'excel') {
+                        // SHEET JS (Excel to HTML)
+                        if (typeof XLSX === 'undefined') throw new Error('SheetJS library not loaded');
+
+                        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        const html = XLSX.utils.sheet_to_html(worksheet);
+                        
+                        if (html) {
+                            body.innerHTML = `<div class="sheet-table" style="user-select: text;">${html}</div>`;
+                        } else {
+                             throw new Error('Sheet is empty');
+                        }
+                    }
+                } catch (e) {
+                    console.error(e);
+                    body.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full text-center text-red-500 p-6">
+                            <i class="fa-solid fa-triangle-exclamation text-4xl mb-4"></i>
+                            <p class="font-bold">JS Preview Failed.</p>
+                            <p class="text-xs text-gray-500 mb-4 max-w-md">${e.message}</p>
+                            <button onclick="drive.switchOfficeView('${type}', 'google', '${fileId}')" class="px-4 py-2 bg-blue-600 text-white rounded text-xs font-bold hover:bg-blue-700 transition">
+                                Force Switch to Google Preview
+                            </button>
+                        </div>`;
+                }
+            },
+
+            // --- 4. DOWNLOAD DARI TOMBOL MODAL ---
+            downloadCurrentPreview: () => {
+                if (drive.currentItem) {
+                    const link = document.createElement('a');
+                    link.href = `${CONFIG.API_URL}/api/download?fileId=${drive.currentItem.file_id}&token=${state.token}`;
+                    link.download = ''; 
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                }
+            },
+
+            // 2. Context Menu Handler (Klik Kanan)
+            // GANTI FUNGSI drive.handleContextMenu LAMA DENGAN INI
+    handleContextMenu: (e, item, type) => {
+    e.preventDefault();
+    e.stopPropagation(); // Mencegah bubbling ke background
+    
+    // Auto-select item
+    const id = type === 'folder' ? item.id : item.file_id;
+    if (!state.selection.has(id)) {
+        drive.clearSelection();
+        drive.select(id);
+    }
+    
+    // Tampilkan tombol khusus file (Download, Rename, dll)
+    document.querySelectorAll('.ctx-file-only').forEach(el => el.style.display = 'flex');
+    document.getElementById('ctx-btn-new-folder').style.display = 'none'; // Sembunyikan New Folder saat di file
+    
+    // Set Title
+    document.getElementById('ctx-title').innerText = type === 'folder' ? item.name : (item.filename || item.file_name);
+    
+    // Panggil helper untuk menampilkan menu
+    drive.showMenuAt(e.pageX, e.pageY);
+},
+
+// 2. Handler Klik Kanan pada BACKGROUND (KOSONG)
+handleBackgroundContextMenu: (e) => {
+    e.preventDefault();
+    
+    // Jangan muncul jika user sedang drag selection box
+    if (drag.active) return;
+    
+    // Bersihkan seleksi karena kita klik di tempat kosong
+    drive.clearSelection();
+
+    // SEMBUNYIKAN tombol khusus file (Download, Rename, dll)
+    document.querySelectorAll('.ctx-file-only').forEach(el => el.style.display = 'none');
+    
+    // TAMPILKAN opsi New Folder
+    const newFolderBtn = document.getElementById('ctx-btn-new-folder');
+    newFolderBtn.classList.remove('hidden');
+    newFolderBtn.classList.add('flex');
+    newFolderBtn.style.display = 'flex';
+
+    // Set Title
+    document.getElementById('ctx-title').innerText = 'Current Folder';
+    
+    // Panggil helper
+    drive.showMenuAt(e.pageX, e.pageY);
+},
+
+// 3. Helper: Menampilkan & Memposisikan Menu (Re-usable)
+showMenuAt: (x, y) => {
+    const menu = document.getElementById('ctx-menu');
+    
+    // Logic PASTE Check
+    const pasteBtn = document.getElementById('ctx-btn-paste');
+    if (state.clipboard && state.clipboard.items.length > 0) {
+        pasteBtn.classList.remove('hidden');
+        pasteBtn.classList.add('flex');
+        
+        // Update Text tombol paste agar informatif
+        const action = state.clipboard.mode === 'cut' ? 'Move' : 'Paste';
+        const count = state.clipboard.items.length;
+        pasteBtn.innerHTML = `<span class="w-6 flex justify-center"><i class="fa-solid fa-paste text-white group-hover:text-black"></i></span> ${action} ${count} Item(s)`;
+    } else {
+        pasteBtn.classList.add('hidden');
+        pasteBtn.classList.remove('flex');
+    }
+
+    // Positioning Logic (Agar tidak keluar layar)
+    const winWidth = window.innerWidth;
+    const winHeight = window.innerHeight;
+    const menuWidth = 224; 
+    const menuHeight = menu.offsetHeight || 300; // Estimasi
+
+    if (x + menuWidth > winWidth) x -= menuWidth;
+    if (y + menuHeight > winHeight) y -= menuHeight;
+    
+    menu.style.left = `${x}px`;
+    menu.style.top = `${y}px`;
+    menu.classList.remove('hidden');
+    menu.classList.add('flex');
+},
+
+            // 3. Three-Dot Menu Handler (Tombol Titik Tiga)
+            showCtxMenu: (e, id, type) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                drive.clearSelection();
+                drive.select(id);
+                
+                const menu = document.getElementById('ctx-menu');
+                // Posisi relatif terhadap tombol yang diklik
+                const rect = e.target.closest('button').getBoundingClientRect();
+                
+                menu.style.left = `${rect.left - 150}px`; // Geser ke kiri sedikit
+                menu.style.top = `${rect.top + 20}px`;
+                menu.classList.remove('hidden');
+                menu.classList.add('flex');
+                
+                // Update title di menu
+                document.getElementById('ctx-title').innerText = "File Options";
+            },
+
+            // 4. Navigation Logic
+            openFolder: (id, name) => {
+                state.breadcrumbs.push({ id, name });
+                drive.load(id);
+            },
+
+            jump: (index) => {
+                // Slice breadcrumbs up to the clicked index
+                state.breadcrumbs = state.breadcrumbs.slice(0, index + 1);
+                const target = state.breadcrumbs[index];
+                drive.load(target.id);
+            },
+
+            renderBreadcrumbs: () => {
+                const container = document.getElementById('breadcrumbs');
+                container.innerHTML = state.breadcrumbs.map((crumb, index) => {
+                    const isLast = index === state.breadcrumbs.length - 1;
+                    const activeClass = isLast ? 'text-white cursor-default' : 'text-gold-400 hover:text-white hover:bg-white/10 cursor-pointer';
+                    
+                    // Root Special Styling
+                    if(index === 0) return `
+                        <button onclick="drive.jump(${index})" class="flex items-center gap-2 px-3 py-1.5 rounded-lg font-bold transition group ${activeClass}">
+                            <i class="fa-solid fa-server"></i> <span class="${isLast ? '' : 'group-hover:text-white'}">ROOT</span>
+                        </button>`;
+                    
+                    return `
+                        <i class="fa-solid fa-chevron-right text-[8px] opacity-30 mx-1"></i>
+                        <button onclick="drive.jump(${index})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition truncate max-w-[150px] ${activeClass}">
+                            ${crumb.name}
+                        </button>
+                    `;
+                }).join('');
+                
+                // Auto scroll to end
+                container.scrollLeft = container.scrollWidth;
+            },
+
+            // 5. Interaction Handlers
+            handleItemClick: (e, item, type) => {
+                const id = type === 'folder' ? item.id : item.file_id;
+                
+                if (e.ctrlKey || e.metaKey) {
+                    // Multi-select toggle
+                    drive.toggleSelection(id);
+                } else if (e.shiftKey) {
+                    // Range select (simplified: just add)
+                    drive.toggleSelection(id); 
+                } else {
+                    // Single select
+                    drive.clearSelection();
+                    drive.select(id);
+                }
+            },
+
+            toggleSelection: (id) => {
+                if (state.selection.has(id)) state.selection.delete(id);
+                else state.selection.add(id);
+                drive.updateSelectionUI();
+            },
+
+            select: (id) => {
+                state.selection.add(id);
+                drive.updateSelectionUI();
+            },
+
+            clearSelection: () => {
+                state.selection.clear();
+                drive.updateSelectionUI();
+            },
+
+           updateSelectionUI: () => {
+    // Update Visuals on Cards
+    document.querySelectorAll('.file-card').forEach(el => {
+        const id = el.dataset.id;
+        if (state.selection.has(id)) {
+            el.classList.add('selected', 'border-gold-400', 'bg-gold-500/10');
+        } else {
+            el.classList.remove('selected', 'border-gold-400', 'bg-gold-500/10');
+        }
+    });
+
+    // Update Floating Toolbar
+    const bar = document.getElementById('selection-bar');
+    const count = document.getElementById('sel-count');
+    const countVal = state.selection.size;
+    
+    count.innerText = countVal;
+    
+    // PERBAIKAN: Memaksa bar selalu di posisi terlihat (translate-x -50%, y 0)
+    // Logika if/else sebelumnya dihapus agar bar tidak turun ke bawah.
+    bar.style.transform = 'translate(-50%, 0)'; 
+},
+            // 6. Action Executors
+            createFolder: async () => {
+                ui.hidePlusMenu();
+                
+                const { value: name } = await Swal.fire({
+                    title: 'New Folder',
+                    input: 'text',
+                    inputPlaceholder: 'Folder Name',
+                    background: '#020617', color: '#fff',
+                    confirmButtonColor: '#d4af37',
+                    showCancelButton: true
+                });
+
+                if (name) {
+                    try {
+                        await utils.fetch('/api/folder', {
+                            method: 'POST',
+                            body: JSON.stringify({ name, parentId: state.folder })
+                        });
+                        drive.load(state.folder);
+                        
+                        // Feature 15 UX
+                        const Toast = Swal.mixin({
+                            toast: true, position: 'top-end', showConfirmButton: false, timer: 3000,
+                            background: '#0f172a', color: '#fff'
+                        });
+                        Toast.fire({ icon: 'success', title: 'Folder Created' });
+
+                    } catch (e) {
+                        Swal.fire('Error', e.message, 'error');
+                    }
+                }
+            },
+            
+            // 7. Helpers
+            getIcon: (mime) => {
+                if (!mime) return { cls: 'fa-file', color: 'text-gray-500' };
+                if (mime.includes('image')) return { cls: 'fa-image', color: 'text-purple-400' };
+                if (mime.includes('video')) return { cls: 'fa-film', color: 'text-red-400' };
+                if (mime.includes('audio')) return { cls: 'fa-music', color: 'text-pink-400' };
+                if (mime.includes('pdf')) return { cls: 'fa-file-pdf', color: 'text-red-500' };
+                if (mime.includes('word') || mime.includes('document')) return { cls: 'fa-file-word', color: 'text-blue-500' };
+                if (mime.includes('excel') || mime.includes('sheet')) return { cls: 'fa-file-excel', color: 'text-green-500' };
+                if (mime.includes('zip') || mime.includes('compressed')) return { cls: 'fa-file-zipper', color: 'text-yellow-500' };
+                if (mime.includes('text') || mime.includes('code') || mime.includes('javascript')) return { cls: 'fa-file-code', color: 'text-gray-300' };
+                return { cls: 'fa-file', color: 'text-gray-400' };
+            },
+
+            setLayout: (mode) => {
+                state.viewMode = mode;
+                // Update Buttons
+                document.getElementById('view-grid-btn').className = mode === 'grid' ? 'p-2 rounded text-gold-400 bg-white/10 shadow' : 'p-2 rounded text-gray-500 hover:text-white';
+                document.getElementById('view-list-btn').className = mode === 'list' ? 'p-2 rounded text-gold-400 bg-white/10 shadow' : 'p-2 rounded text-gray-500 hover:text-white';
+                
+                // Re-render
+                drive.load(state.folder); // Reload to apply layout
+            },
+
+            setFilter: (filterType) => {
+                state.filter = filterType;
+                
+                // Update UI Tabs
+                const btns = document.querySelectorAll('.btn-filter');
+                btns.forEach(btn => {
+                    btn.classList.remove('active', 'bg-gold-400', 'text-black');
+                    btn.classList.add('bg-white/10', 'text-white');
+                });
+                
+                const activeId = filterType ? `filter-${filterType}` : 'filter-all';
+                const activeBtn = document.getElementById(activeId);
+                if (activeBtn) {
+                    activeBtn.classList.add('active', 'bg-gold-400', 'text-black');
+                    activeBtn.classList.remove('bg-white/10', 'text-white');
+                }
+
+                drive.load(state.folder);
+            },
+
+            // Feature 8: Backup & Restore
+            // --- FITUR DATA MANAGEMENT (BACKUP, RESTORE, CLEAR) ---
+
+// 1. BACKUP DATA (Download JSON Metadata)
+backupData: async () => {
+    // Sembunyikan menu plus jika terbuka
+    ui.hidePlusMenu();
+    
+    try {
+        // Tampilkan Loading
+        Swal.fire({ 
+            title: 'Generating Backup...', 
+            html: 'Mengambil data metadata dari server...',
+            didOpen: () => Swal.showLoading(), 
+            background: '#020617', color: 'white',
+            allowOutsideClick: false
+        });
+        
+        // Request ke Worker
+        const response = await fetch(`${CONFIG.API_URL}/api/backup`, {
+            method: 'GET',
+            headers: { 
+                'Authorization': `Bearer ${state.token}`,
+                'User-Id': state.user.id // Pastikan Header User-Id terkirim
+            }
+        });
+        
+        if(!response.ok) throw new Error('Gagal mengambil data backup dari server.');
+        
+        // Convert response ke Blob (File)
+        const blob = await response.blob();
+        
+        // Buat Link Download Virtual
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        // Nama file dengan tanggal hari ini
+        const date = new Date().toISOString().split('T')[0];
+        a.download = `CloudMe_Backup_${date}.json`;
+        
+        // Trigger Download
+        document.body.appendChild(a);
+        a.click();
+        
+        // Cleanup
+        window.URL.revokeObjectURL(url);
+        a.remove();
+        
+        // Notifikasi Sukses
+        Swal.fire({
+            icon: 'success',
+            title: 'Backup Downloaded',
+            text: 'Simpan file JSON ini di tempat aman.',
+            background: '#020617', color: '#fff',
+            timer: 3000, showConfirmButton: false
+        });
+
+    } catch(e) {
+        console.error(e);
+        Swal.fire({
+            icon: 'error',
+            title: 'Backup Failed',
+            text: e.message,
+            background: '#020617', color: '#fff'
+        });
+    }
+},
+
+// 2. RESTORE DATA (Upload JSON Backup)
+restoreData: async (input) => {
+    ui.hidePlusMenu();
+    
+    // Cek apakah user memilih file
+    if (!input.files || !input.files[0]) return;
+    
+    const file = input.files[0];
+    
+    // Konfirmasi Keamanan
+    const confirm = await Swal.fire({
+        title: 'Restore Data?',
+        text: "Data yang ada akan digabungkan/ditimpa dengan data backup. Lanjutkan?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3b82f6', // Blue
+        cancelButtonColor: '#374151',
+        confirmButtonText: 'Yes, Restore',
+        background: '#020617', color: '#fff'
+    });
+
+    if (!confirm.isConfirmed) {
+        input.value = ''; // Reset input
+        return;
+    }
+
+    const reader = new FileReader();
+    
+    // Saat file selesai dibaca
+    reader.onload = async (e) => {
+        try {
+            const jsonContent = JSON.parse(e.target.result);
+            
+            // Validasi format JSON sederhana
+            if (!jsonContent.data || !jsonContent.version) {
+                throw new Error("File backup tidak valid atau rusak.");
+            }
+
+            Swal.fire({ 
+                title: 'Restoring Data...', 
+                html: 'Sedang memproses database...',
+                didOpen: () => Swal.showLoading(), 
+                background: '#020617', color: 'white',
+                allowOutsideClick: false
+            });
+            
+            // Kirim ke Server
+            const res = await fetch(`${CONFIG.API_URL}/api/restore`, {
+                method: 'POST',
+                headers: { 
+                    'Authorization': `Bearer ${state.token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(jsonContent)
+            });
+            
+            const result = await res.json();
+            
+            if (!result.success) throw new Error(result.error?.message || 'Restore gagal.');
+            
+            // Sukses
+            Swal.fire({ 
+                icon: 'success', 
+                title: 'Restore Complete', 
+                text: result.message, 
+                background: '#020617', color: '#fff' 
+            });
+            
+            // Refresh Halaman/Drive
+            drive.loadContent();
+            
+        } catch (err) {
+            console.error(err);
+            Swal.fire({ 
+                icon: 'error', 
+                title: 'Invalid Backup', 
+                text: err.message, 
+                background: '#020617', color: '#fff' 
+            });
+        } finally {
+            input.value = ''; // Reset input agar bisa upload file yang sama lagi jika perlu
+        }
+    };
+    
+    // Mulai membaca file
+    reader.readAsText(file);
+},
+
+// 3. CLEAR LOCAL CACHE (Reset Browser State)
+clearCache: async () => {
+    const result = await Swal.fire({
+        title: 'Clear Local Cache?',
+        text: "Ini akan menghapus pengaturan tema tersimpan dan sesi login lokal. Data di server AMAN.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444', // Red
+        cancelButtonColor: '#374151',
+        confirmButtonText: 'Yes, Clear It',
+        background: '#020617', color: '#fff'
+    });
+
+    if (result.isConfirmed) {
+        try {
+            // 1. Hapus LocalStorage (Tema, Supabase Session token, dll)
+            localStorage.clear();
+            
+            // 2. Hapus SessionStorage
+            sessionStorage.clear();
+            
+            // 3. Feedback Visual
+            let timerInterval;
+            Swal.fire({
+                title: 'Cleaning...',
+                html: 'Reloading system in <b></b> milliseconds.',
+                timer: 1500,
+                timerProgressBar: true,
+                background: '#020617', color: '#fff',
+                didOpen: () => {
+                    Swal.showLoading();
+                    const b = Swal.getHtmlContainer().querySelector('b');
+                    timerInterval = setInterval(() => {
+                        b.textContent = Swal.getTimerLeft();
+                    }, 100);
+                },
+                willClose: () => {
+                    clearInterval(timerInterval);
+                }
+            }).then((result) => {
+                // 4. Reload Halaman Total (Hard Reload)
+                window.location.reload();
+            });
+            
+        } catch (e) {
+            Swal.fire('Error', 'Gagal membersihkan cache browser.', 'error');
+        }
+    };
+                reader.readAsText(file);
+            }, // <--- UBAH JADI KOMA
+
+            // --- FITUR BARU: CLIENT-SIDE ZIPPING ---
+            
+            downloadFolderAsZip: async (folderId, folderName) => {
+                const Toast = Swal.mixin({
+                    toast: true, position: 'bottom-end', showConfirmButton: false, 
+                    background: '#0f172a', color: '#fff'
+                });
+                
+                Toast.fire({ icon: 'info', title: 'Preparing ZIP...', timer: false });
+
+                try {
+                    const data = await utils.fetch(`/api/content?folderId=${folderId}`);
+                    const files = data.files;
+
+                    if (!files || files.length === 0) {
+                        return Swal.fire('Empty Folder', 'No files to zip.', 'info');
+                    }
+
+                    const zip = new JSZip();
+                    let count = 0;
+
+                    for (const file of files) {
+                        Toast.fire({ icon: 'info', title: `Zipping ${count}/${files.length}: ${file.filename}` });
+                        
+                        const fileUrl = `${CONFIG.API_URL}/api/download?fileId=${file.file_id}&token=${state.token}`;
+                        const response = await fetch(fileUrl);
+                        const blob = await response.blob();
+                        
+                        zip.file(file.filename, blob);
+                        count++;
+                    }
+
+                    Toast.fire({ icon: 'success', title: 'Finalizing ZIP...' });
+                    const content = await zip.generateAsync({ type: "blob" });
+                    saveAs(content, `${folderName}.zip`);
+                    
+                    Toast.fire({ icon: 'success', title: 'Download Started', timer: 3000 });
+
+                } catch (e) {
+                    console.error(e);
+                    Swal.fire('ZIP Failed', 'Could not compress folder.', 'error');
+                }
+            },
+
+            downloadMultipleAsZip: async (ids) => {
+                const Toast = Swal.mixin({
+                    toast: true, position: 'bottom-end', showConfirmButton: false, 
+                    background: '#0f172a', color: '#fff'
+                });
+                Toast.fire({ icon: 'info', title: 'Preparing Batch ZIP...', timer: false });
+
+                try {
+                    const zip = new JSZip();
+                    let count = 0;
+
+                    for (const id of ids) {
+                        const el = document.querySelector(`.file-card[data-id="${id}"]`);
+                        if (el.dataset.type === 'folder') continue;
+
+                        const name = el.querySelector('p, span.text-xs')?.innerText || `file_${id}`;
+                        Toast.fire({ icon: 'info', title: `Zipping ${count + 1}/${ids.length}` });
+
+                        const fileUrl = `${CONFIG.API_URL}/api/download?fileId=${id}&token=${state.token}`;
+                        const response = await fetch(fileUrl);
+                        const blob = await response.blob();
+                        
+                        zip.file(name, blob);
+                        count++;
+                    }
+
+                    if (count === 0) return Swal.fire('Info', 'Select files to zip, not just folders.', 'info');
+
+                    const content = await zip.generateAsync({ type: "blob" });
+                    saveAs(content, `CloudMe_Batch_${Date.now()}.zip`);
+                    Toast.fire({ icon: 'success', title: 'Download Started', timer: 3000 });
+
+                } catch (e) {
+                    Swal.fire('Error', 'Batch download failed.', 'error');
+                }
+            },
+            // Tambahkan fungsi ini di dalam objek drive: { ... }
+publishAsWeb: async () => {
+    // 1. Identifikasi Target (UUID File)
+    const targets = Array.from(state.selection);
+    if (targets.length !== 1) {
+        return Swal.fire({
+            icon: 'warning', title: 'Pilih Satu File',
+            text: 'Fitur hosting hanya untuk satu file utama (index.html).',
+            background: '#020617', color: '#fff'
+        });
+    }
+    
+    const fileId = targets[0];
+    const el = document.querySelector(`.file-card[data-id="${fileId}"]`);
+    const fileName = el?.querySelector('p, span.text-xs.font-bold')?.innerText || 'index.html';
+    
+    // Sembunyikan context menu
+    document.getElementById('ctx-menu').classList.add('hidden');
+
+    // 2. Konstruksi URL (Endpoint /web/ dari backend)
+    const publicWebUrl = `${CONFIG.API_URL}/web/${fileId}`;
+
+    // 3. Tampilkan Visual Berhasil (Seperti Tutorial Gambar)
+    Swal.fire({
+        title: 'Your Website is Live!',
+        html: `
+            <div class="text-center">
+                <p class="text-xs text-gray-400 mb-4 uppercase tracking-widest">Static Site Hosting</p>
+                <div class="p-4 bg-black/40 border border-emerald-500/30 rounded-xl mb-4">
+                    <i class="fa-solid fa-earth-asia text-4xl text-emerald-400 mb-3 animate-pulse"></i>
+                    <p class="text-[10px] text-gray-500 font-mono mb-2">Access URL:</p>
+                    <input type="text" value="${publicWebUrl}" id="host-url" readonly 
+                           class="w-full bg-transparent text-emerald-400 text-xs text-center border-none outline-none font-mono">
+                </div>
+                <p class="text-[9px] text-gray-500 italic">Anyone with this link can view your site.</p>
+            </div>
+        `,
+        background: '#020617',
+        color: '#fff',
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-copy"></i> Copy Link',
+        confirmButtonColor: '#10b981',
+        cancelButtonText: 'Close',
+        reverseButtons: true
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const copyText = document.getElementById("host-url");
+            copyText.select();
+            document.execCommand("copy");
+            
+            Swal.fire({
+                toast: true, position: 'bottom-end', icon: 'success',
+                title: 'URL Berhasil Disalin', showConfirmButton: false, timer: 2000,
+                background: '#0f172a', color: '#fff'
+            });
+        }
+    });
+}
+        }; // <--- PENUTUP DRIVE HARUS DI SINI
+
+        // --- F. PLANNER CONTROLLER (CALENDAR & SCHEDULING) ---
+       // --- F. PLANNER CONTROLLER (CALENDAR & SCHEDULING - ENHANCED V2) ---
+const planner = {
+    events: [],
+    
+    // 1. Initialize Planner
+    init: async () => {
+        const today = new Date();
+        state.currentDate = today;
+        state.plannerMode = 'masehi'; 
+        
+        await planner.fetchEvents();
+        planner.render();
+    },
+
+    // 2. Fetch Events from API
+    fetchEvents: async () => {
+        try {
+            const data = await utils.fetch('/api/planner');
+            if (data.success) {
+                planner.events = data.data;
+                if (data.serverTime) state.currentDate = new Date(data.serverTime);
+                planner.renderEventsList();
+                planner.render();
+            }
+        } catch (e) {
+            console.error("Planner Sync Failed", e);
+        }
+    },
+
+    // 3. Render Calendar Grid (Sama seperti sebelumnya)
+    render: () => {
+        const grid = document.getElementById('cal-grid');
+        const headerContainer = document.getElementById('cal-day-headers');
+        
+        if (!grid || !headerContainer) return;
+        
+        grid.innerHTML = '';
+        headerContainer.innerHTML = '';
+        
+        const year = state.currentDate.getFullYear();
+        const month = state.currentDate.getMonth();
+        const today = new Date();
+
+        // Render Header Hari
+        const daysMasehi = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const daysHijri = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const isHijri = state.plannerMode === 'hijri';
+        const activeDays = isHijri ? daysHijri : daysMasehi;
+
+        activeDays.forEach((d, i) => {
+            const col = document.createElement('div');
+            const color = i === 6 ? 'text-gold-500' : 'text-gray-500';
+            col.className = `${isHijri ? 'font-arab text-sm pb-1' : 'font-sans text-[9px] uppercase'} font-bold ${color}`;
+            col.innerText = d;
+            headerContainer.appendChild(col);
+        });
+
+        // Render Grid Tanggal
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+            grid.appendChild(document.createElement('div'));
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const current = new Date(year, month, d);
+            const isToday = current.toDateString() === today.toDateString();
+            
+            const hasEvent = planner.events.some(e => {
+                const eDate = new Date(e.event_date);
+                return eDate.toDateString() === current.toDateString();
+            });
+
+            const cell = document.createElement('div');
+            let baseClass = "calendar-day-cell relative aspect-square flex flex-col items-center justify-center rounded-xl cursor-pointer transition-all duration-300 group";
+            
+            if (isToday) baseClass += " bg-gold-500 text-black shadow-lg shadow-gold-500/30 scale-105 z-10 font-bold";
+            else baseClass += " hover:bg-white/10 text-gray-300 hover:text-white";
+
+            cell.className = baseClass;
+            cell.onclick = () => planner.selectDate(current);
+
+            let mainText = isHijri 
+                ? `<span class="font-arab text-xl mt-1 leading-none">${new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {day: 'numeric'}).format(current)}</span>`
+                : `<span class="text-sm font-sans">${d}</span>`;
+            
+            let subText = (!isHijri) 
+                ? `<span class="text-[8px] uppercase opacity-70 tracking-tighter mt-0.5 ${isToday ? 'text-black' : 'text-gold-400'}">${planner.getPasaran(current)}</span>`
+                : '';
+
+            const dot = hasEvent ? `<div class="absolute bottom-1 w-1 h-1 rounded-full ${isToday ? 'bg-black' : 'bg-red-500'}"></div>` : '';
+            cell.innerHTML = `${mainText}${subText}${dot}`;
+            grid.appendChild(cell);
+        }
+        planner.updateHeader();
+    },
+
+    // 4. Render Event List (UPDATED: Link Support)
+    renderEventsList: () => {
+        const container = document.getElementById('planner-list');
+        const empty = document.getElementById('planner-empty');
+        const list = planner.events.sort((a, b) => new Date(a.event_date) - new Date(b.event_date));
+
+        Array.from(container.children).forEach(child => {
+            if (child.id !== 'planner-empty') child.remove();
+        });
+
+        if (list.length === 0) {
+            empty.classList.remove('hidden');
+            return;
+        }
+        empty.classList.add('hidden');
+
+        const monthsShort = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
+
+        list.forEach(evt => {
+            const d = new Date(evt.event_date);
+            const isPast = d < new Date().setHours(0,0,0,0);
+            
+            const el = document.createElement('div');
+            el.className = `event-card p-4 rounded-xl border-l-4 bg-white/5 hover:bg-white/10 transition flex flex-col gap-3 group relative ${isPast ? 'opacity-50 grayscale' : ''}`;
+            el.style.borderLeftColor = evt.color || '#d4af37';
+
+            // --- HEADER: Date & Title ---
+            let html = `
+                <div class="flex gap-4 items-start">
+                    <div class="flex flex-col items-center justify-center pr-4 border-r border-white/10 min-w-[60px]">
+                        <span class="text-2xl font-bold text-white leading-none">${d.getDate()}</span>
+                        <span class="text-[10px] font-bold text-gray-500 mt-1 tracking-widest">${monthsShort[d.getMonth()]}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-bold text-white group-hover:text-gold-400 transition truncate">${evt.title}</h4>
+                        <p class="text-[10px] text-gray-400 mt-1 flex items-center gap-2">
+                            <i class="fa-regular fa-clock"></i> ${d.toLocaleDateString('id-ID', {weekday: 'long'})}
+                        </p>
+                    </div>
+                    <button onclick="planner.deleteEvent(event, '${evt.id}')" class="text-gray-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition absolute top-4 right-4">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `;
+
+            // --- BODY: Smart Link Rendering ---
+            if (evt.link_ref) {
+                if (evt.link_type === 'internal') {
+                    // LINK INTERNAL (BLOCK KONTRAS INDAH)
+                    html += `
+                        <button onclick="planner.handleInternalLink('${evt.link_ref}')" 
+                                class="mt-1 w-full flex items-center justify-between px-4 py-2.5 rounded-lg bg-gradient-to-r from-gold-400 to-gold-600 text-black font-bold text-xs shadow-lg hover:scale-[1.02] active:scale-95 transition-transform group/btn">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-hard-drive"></i> Open File in Drive</span>
+                            <i class="fa-solid fa-arrow-right opacity-50 group-hover/btn:opacity-100 group-hover/btn:translate-x-1 transition"></i>
+                        </button>
+                    `;
+                } else {
+                    // LINK EXTERNAL (Simple Elegant)
+                    html += `
+                        <a href="${evt.link_ref}" target="_blank"
+                           class="mt-1 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-blue-400 font-bold text-xs hover:bg-blue-500/10 hover:border-blue-500/30 transition">
+                           <i class="fa-solid fa-arrow-up-right-from-square"></i> Open External Link
+                        </a>
+                    `;
+                }
+            }
+
+            el.innerHTML = html;
+            container.appendChild(el);
+        });
+    },
+
+    // 5. Helpers & Interaction
+    getPasaran: (date) => {
+        const ref = new Date(2000, 0, 1);
+        const diff = Math.floor((date - ref) / (24 * 60 * 60 * 1000));
+        const names = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
+        let idx = (1 + diff) % 5;
+        if (idx < 0) idx += 5;
+        return names[idx];
+    },
+
+    toggleMode: () => {
+        state.plannerMode = state.plannerMode === 'masehi' ? 'hijri' : 'masehi';
+        document.getElementById('cal-mode-badge').innerText = state.plannerMode === 'masehi' ? 'MASEHI (JAWA)' : 'HIJRIYAH (ARAB)';
+        planner.render();
+    },
+
+    nav: (dir) => {
+        state.currentDate.setMonth(state.currentDate.getMonth() + dir);
+        planner.render();
+    },
+
+    updateHeader: () => {
+        if (state.plannerMode === 'hijri') {
+             const hijriHeader = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+                month: 'long', year: 'numeric'
+            }).format(state.currentDate);
+            document.getElementById('cal-month-year').className = "text-2xl font-arab font-bold text-white leading-none mb-1";
+            document.getElementById('cal-month-year').innerText = hijriHeader;
+        } else {
+            const mNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            const txt = `${mNames[state.currentDate.getMonth()]} ${state.currentDate.getFullYear()}`;
+            document.getElementById('cal-month-year').className = "text-2xl font-serif font-bold text-white leading-none mb-1";
+            document.getElementById('cal-month-year').innerText = txt;
+        }
+    },
+
+    // --- 6. NEW: CRUD with Link Support & Mini Calendar ---
+    promptAdd: async (date = null) => {
+        const defaultDate = date ? date.toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+        
+        // Form dengan Kalender Kecil (Input Date) & Kolom Link
+        const { value: form } = await Swal.fire({
+            title: 'New Schedule',
+            html: `
+                <div class="space-y-3 text-left">
+                    <div>
+                        <label class="text-[10px] text-gray-500 uppercase font-bold ml-1">Title</label>
+                        <input id="swal-evt-title" class="swal2-input w-full mx-0 mt-1 bg-black/20 text-white border-gray-600 focus:border-gold-400 rounded-lg" placeholder="Meeting / Deadline...">
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] text-gray-500 uppercase font-bold ml-1">Date (Pick from Calendar)</label>
+                        <input id="swal-evt-date" type="date" class="swal2-input w-full mx-0 mt-1 bg-black/20 text-white border-gray-600 focus:border-gold-400 rounded-lg cursor-pointer" value="${defaultDate}">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] text-gray-500 uppercase font-bold ml-1">Attachment / Link</label>
+                        <div class="flex gap-2">
+                             <input id="swal-evt-link" class="swal2-input w-full mx-0 mt-1 bg-black/20 text-white border-gray-600 text-xs" placeholder="Paste URL or CloudMe Internal Link...">
+                        </div>
+                        <p class="text-[9px] text-gray-500 mt-1 italic">*Tips: Use 'Copy Link' feature in Drive for internal files.</p>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] text-gray-500 uppercase font-bold ml-1">Priority Color</label>
+                        <div class="flex gap-2 mt-1 justify-center">
+                            <input type="radio" name="evt-color" value="#d4af37" class="peer/gold hidden" checked id="c-gold">
+                            <label for="c-gold" class="w-8 h-8 rounded-full bg-[#d4af37] cursor-pointer border-2 border-transparent peer-checked/gold:border-white peer-checked/gold:scale-110 transition"></label>
+                            
+                            <input type="radio" name="evt-color" value="#ef4444" class="peer/red hidden" id="c-red">
+                            <label for="c-red" class="w-8 h-8 rounded-full bg-[#ef4444] cursor-pointer border-2 border-transparent peer-checked/red:border-white peer-checked/red:scale-110 transition"></label>
+                            
+                            <input type="radio" name="evt-color" value="#3b82f6" class="peer/blue hidden" id="c-blue">
+                            <label for="c-blue" class="w-8 h-8 rounded-full bg-[#3b82f6] cursor-pointer border-2 border-transparent peer-checked/blue:border-white peer-checked/blue:scale-110 transition"></label>
+                            
+                            <input type="radio" name="evt-color" value="#10b981" class="peer/green hidden" id="c-green">
+                            <label for="c-green" class="w-8 h-8 rounded-full bg-[#10b981] cursor-pointer border-2 border-transparent peer-checked/green:border-white peer-checked/green:scale-110 transition"></label>
+                        </div>
+                    </div>
+                </div>
+            `,
+            background: '#020617', color: '#fff',
+            confirmButtonText: 'Save Schedule',
+            confirmButtonColor: '#d4af37',
+            focusConfirm: false,
+            preConfirm: () => {
+                const title = document.getElementById('swal-evt-title').value;
+                const dateVal = document.getElementById('swal-evt-date').value;
+                const color = document.querySelector('input[name="evt-color"]:checked').value;
+                const link = document.getElementById('swal-evt-link').value;
+                
+                if (!title || !dateVal) {
+                    Swal.showValidationMessage('Title and Date are required');
+                    return false;
+                }
+
+                // Auto Detect Link Type
+                let linkType = 'none';
+                if (link) {
+                    // Cek apakah link mengandung format internal (#file=UUID) atau domain sendiri
+                    if (link.includes('#file=') || link.includes(window.location.hostname)) {
+                        linkType = 'internal';
+                    } else {
+                        linkType = 'external';
+                    }
+                }
+
+                return { title, event_date: dateVal, color, link_ref: link, link_type: linkType };
+            }
+        });
+
+        if (form) {
+            try {
+                await utils.fetch('/api/planner', {
+                    method: 'POST',
+                    body: JSON.stringify(form)
+                });
+                planner.fetchEvents();
+                Swal.fire({
+                    toast: true, position: 'bottom-end', icon: 'success', 
+                    title: 'Event Added', background: '#0f172a', color: '#fff', 
+                    showConfirmButton: false, timer: 2000
+                });
+            } catch (e) {
+                Swal.fire('Error', e.message, 'error');
+            }
+        }
+    },
+
+    deleteEvent: async (e, id) => {
+        e.stopPropagation();
+        const res = await Swal.fire({
+            title: 'Delete Event?', text: "This cannot be undone", icon: 'warning',
+            showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#374151',
+            background: '#020617', color: '#fff'
+        });
+
+        if (res.isConfirmed) {
+            await utils.fetch(`/api/planner?id=${id}`, { method: 'DELETE' });
+            planner.fetchEvents();
+        }
+    },
+
+    selectDate: (date) => planner.promptAdd(date),
+
+    // --- 7. HANDLE INTERNAL LINKS ---
+    handleInternalLink: (url) => {
+        try {
+            // Format URL: .../#file=UUID
+            // Kita ambil UUID-nya
+            const parts = url.split('#file=');
+            if (parts.length > 1) {
+                const fileId = parts[1];
+                
+                // 1. Pindah ke Tab Drive
+                ui.view('drive');
+                
+                // 2. Tampilkan Preview (Dengan Loading dummy dulu karena kita cuma punya ID)
+                const dummyItem = { 
+                    file_id: fileId, 
+                    filename: 'Loading File...', 
+                    mime_type: 'application/octet-stream' 
+                };
+                
+                // Trigger preview (logic drive.preview akan fetch download url)
+                drive.preview(dummyItem);
+                
+                // Optional: Beri notif kecil
+                Swal.mixin({
+                    toast: true, position: 'bottom', showConfirmButton: false, timer: 1500,
+                    background: '#0f172a', color: '#fff'
+                }).fire({ icon: 'info', title: 'Opening file from Planner...' });
+
+            } else {
+                throw new Error('Invalid Link Format');
+            }
+        } catch (e) {
+            Swal.fire('Link Error', 'Cannot open this internal link.', 'error');
+        }
+    }
+};
+
+        // --- G. UI CONTROLLER (THEME & LAYOUT) ---
+        const ui = {
+            // 1. Theme Engine
+            applyTheme: (themeName) => {
+                document.documentElement.setAttribute('data-theme', themeName);
+                localStorage.setItem('theme', themeName);
+                state.theme = themeName;
+            },
+
+            openThemeModal: () => {
+                const modal = document.getElementById('settings-modal');
+                const grid = document.getElementById('theme-grid');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                // Render Theme Options
+                const themes = [
+                    { id: 'midnight-sapphire', name: 'Midnight Sapphire', color: '#38bdf8' },
+                    { id: 'royal-amethyst', name: 'Royal Amethyst', color: '#d4af37' },
+                    { id: 'emerald-sanctuary', name: 'Emerald Sanctuary', color: '#34d399' },
+                    { id: 'obsidian-carbon', name: 'Obsidian Carbon', color: '#ffffff' },
+                    { id: 'crimson-rose', name: 'Crimson Rose', color: '#fb7185' },
+                    { id: 'deep-ocean', name: 'Deep Ocean', color: '#60a5fa' }
+                ];
+
+                grid.innerHTML = themes.map(t => `
+                    <div onclick="ui.applyTheme('${t.id}')" 
+                         class="cursor-pointer p-3 rounded-xl border border-white/10 hover:border-gold-400 bg-white/5 flex flex-col items-center gap-2 transition hover:bg-white/10 ${state.theme === t.id ? 'ring-2 ring-gold-400' : ''}">
+                        <div class="w-8 h-8 rounded-full shadow-lg" style="background: ${t.color}"></div>
+                        <span class="text-xs font-bold text-gray-300">${t.name}</span>
+                    </div>
+                `).join('');
+            },
+
+            closeSettings: () => {
+                document.getElementById('settings-modal').classList.add('hidden');
+                document.getElementById('settings-modal').classList.remove('flex');
+            },
+            closePreview: () => {
+                const modal = document.getElementById('preview-modal');
+                const content = document.getElementById('preview-content');
+                
+                // Sembunyikan Modal
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                
+                // Hapus konten (untuk menghentikan video/audio yang berputar)
+                setTimeout(() => {
+                    content.innerHTML = '';
+                }, 300);
+            },
+
+            // 2. View Switching
+            view: (viewName) => {
+                // Update State
+                document.getElementById('view-drive').classList.toggle('hidden', viewName !== 'drive');
+                document.getElementById('view-drive').classList.toggle('flex', viewName === 'drive');
+                
+                document.getElementById('view-planner').classList.toggle('hidden', viewName !== 'planner');
+                document.getElementById('view-planner').classList.toggle('flex', viewName === 'planner');
+
+                // Animate Nav Pills
+                const btnDrive = document.getElementById('nav-drive');
+                const btnPlanner = document.getElementById('nav-planner');
+
+                if (viewName === 'drive') {
+                    btnDrive.className = "px-8 py-2.5 rounded-full text-[10px] font-bold transition-all duration-300 flex items-center gap-2 btn-royal text-black shadow-lg";
+                    btnPlanner.className = "px-8 py-2.5 rounded-full text-[10px] font-bold text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-300 flex items-center gap-2";
+                } else {
+                    btnPlanner.className = "px-8 py-2.5 rounded-full text-[10px] font-bold transition-all duration-300 flex items-center gap-2 btn-royal text-black shadow-lg";
+                    btnDrive.className = "px-8 py-2.5 rounded-full text-[10px] font-bold text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-300 flex items-center gap-2";
+                    
+                    // Trigger Render fix for hidden elements
+                    planner.render();
+                }
+            },
+
+            // 3. Menus & Overlays
+            togglePlusMenu: () => {
+                const menu = document.getElementById('plus-menu');
+                menu.classList.toggle('hidden');
+                menu.classList.toggle('flex');
+            },
+            
+            hidePlusMenu: () => {
+                const menu = document.getElementById('plus-menu');
+                menu.classList.add('hidden');
+                menu.classList.remove('flex');
+            },
+
+            toggleAuthMode: () => {
+                const login = document.getElementById('login-form');
+                const reg = document.getElementById('register-form');
+                const btn = document.getElementById('auth-switch-btn');
+                const txt = document.getElementById('auth-switch-text');
+
+                if (login.classList.contains('hidden')) {
+                    // Show Login
+                    login.classList.remove('hidden');
+                    reg.classList.add('hidden');
+                    btn.innerText = 'REQUEST ACCESS / REGISTER';
+                    txt.innerText = 'Ready to initialize?';
+                } else {
+                    // Show Register
+                    login.classList.add('hidden');
+                    reg.classList.remove('hidden');
+                    btn.innerText = 'ACCESS SYSTEM';
+                    txt.innerText = 'Already have identity?';
+                }
+            },
+
+            // 4. Realtime Clock Engine
+            startClock: () => {
+                const tick = () => {
+                    const now = new Date();
+                    
+                    // Digital Clock
+                    document.getElementById('live-clock').innerText = now.toLocaleTimeString('id-ID', { hour12: false });
+                    
+                    // Masehi Date
+                    document.getElementById('live-date').innerText = now.toLocaleDateString('id-ID', {
+                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                    });
+
+                    // Hijri Date ( Intl )
+                    const hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+                        day: 'numeric', month: 'long', year: 'numeric'
+                    }).format(now);
+                    document.getElementById('live-hijri').innerText = hijri;
+                };
+                
+                setInterval(tick, 1000);
+                tick(); // Initial call
+            },
+
+            // 5. Upload Widget Control
+            toggleUploadDetails: () => {
+                const list = document.getElementById('up-list');
+                const caret = document.getElementById('up-caret');
+                
+                if (list.style.display === 'none') {
+                    list.style.display = 'block';
+                    caret.style.transform = 'rotate(0deg)';
+                } else {
+                    list.style.display = 'none';
+                    caret.style.transform = 'rotate(180deg)';
+                }
+            },
+
+            cancelUpload: () => {
+                state.isUploading = false;
+                document.getElementById('upload-widget').classList.add('hidden');
+                Swal.fire({
+                    toast: true, position: 'bottom-end', icon: 'warning', 
+                    title: 'Upload Cancelled', background: '#0f172a', color: '#fff', showConfirmButton: false, timer: 2000
+                });
+            }
+        };
+// --- H. UPLOAD CONTROLLER (RECURSIVE & CHUNKED V4.1 FINAL) ---
+const upload = {
+    queue: [],
+    activeUploads: 0,
+    
+    // Cache: Menyimpan ID folder yang sudah jadi (path string -> ID)
+    // Contoh: "root/ProjectA" -> "uuid-123", "root/ProjectA/Sub" -> "uuid-456"
+    folderCache: {}, 
+    
+    // Lock: Menyimpan PROSES pembuatan folder yang sedang berjalan (path string -> Promise)
+    // Mencegah request ganda ke server untuk folder yang sama
+    pendingFolders: {}, 
+
+    // 1. Handle File Input / Drop
+    handleFiles: (fileList) => {
+        ui.hidePlusMenu();
+        const files = Array.from(fileList);
+        if (files.length === 0) return;
+
+        // Reset cache setiap batch baru agar data selalu fresh & akurat
+        upload.folderCache = {};
+        upload.pendingFolders = {};
+
+        // Add to Queue
+        files.forEach(file => {
+            // Ambil full path (misal: "Project/Images/2024/logo.png")
+            // webkitRelativePath adalah properti browser yang berisi path relatif saat upload folder
+            const fullPath = file.webkitRelativePath || file.name;
+            
+            upload.queue.push({
+                file: file,
+                id: crypto.randomUUID(),
+                progress: 0,
+                status: 'pending', 
+                path: fullPath 
+            });
+        });
+
+        document.getElementById('upload-widget').classList.remove('hidden');
+        document.getElementById('upload-widget').classList.add('flex');
+        
+        upload.renderQueue();
+        upload.processQueue();
+    },
+
+    // 2. Process Queue (LOGIKA ANTRIAN CERDAS & SEQUENTIAL)
+    processQueue: async () => {
+        if (state.isUploading) return;
+        state.isUploading = true;
+
+        // Proses file satu per satu (Sequential) untuk menjamin struktur folder aman
+        // Loop ini akan berjalan terus selama masih ada item 'pending' di antrian
+        while (upload.queue.length > 0) {
+            // Ambil item pending
+            const item = upload.queue.find(i => i.status === 'pending');
+            if (!item) break;
+
+            item.status = 'uploading';
+            upload.renderQueue();
+            upload.updateGlobalProgress();
+
+            try {
+                let targetFolderId = state.folder; // Default ke folder yang sedang dibuka
+                
+                // --- ALGORITMA REKURSIF PEMBUAT STRUKTUR FOLDER ---
+                // Jika path mengandung slash '/' (artinya ada di dalam folder, bukan di root upload)
+                if (item.path.includes('/')) {
+                    const parts = item.path.split('/');
+                    parts.pop(); // Buang nama file (element terakhir), sisakan path foldernya saja
+                    // Contoh: "Project/Img/logo.png" -> parts = ["Project", "Img"]
+                    
+                    // Resolve path menjadi ID folder di server (membuat Induk/Anak/Cucu jika belum ada)
+                    if (parts.length > 0) {
+                        targetFolderId = await upload.resolvePath(parts, state.folder);
+                    }
+                }
+                // --------------------------------------------------
+
+                // Setelah ID folder didapat (atau dibuat), upload file ke sana
+                await upload.uploadFileChunked(item, targetFolderId);
+                
+                item.status = 'completed';
+                item.progress = 100;
+            } catch (e) {
+                console.error("Upload Error:", e);
+                item.status = 'error';
+                item.errorMsg = e.message;
+            }
+
+            upload.renderQueue();
+            upload.updateGlobalProgress();
+        }
+
+        state.isUploading = false;
+        drive.load(state.folder); // Refresh tampilan folder saat ini setelah selesai
+        
+        // Cek jika semua selesai tanpa error
+        const pendingCount = upload.queue.filter(i => i.status === 'pending').length;
+        const errorCount = upload.queue.filter(i => i.status === 'error').length;
+        
+        if (pendingCount === 0 && errorCount === 0) {
+             Swal.fire({
+                toast: true, position: 'bottom-end', icon: 'success', 
+                title: 'All uploads finished', background: '#0f172a', color: '#fff', 
+                showConfirmButton: false, timer: 3000
+            });
+            setTimeout(() => {
+                // Sembunyikan widget jika tidak ada aktivitas
+                if(!state.isUploading) document.getElementById('upload-widget').classList.add('hidden');
+            }, 5000);
+        }
+        
+        // Bersihkan list yang sukses dari memori browser agar ringan
+        upload.queue = upload.queue.filter(i => i.status !== 'completed');
+    },
+
+    // [CRITICAL LOGIC] Resolve Path dengan Promise Locking
+    // Mengubah array ['FolderA', 'SubB', 'CucuC'] menjadi ID Folder Server secara aman tanpa duplikat
+    resolvePath: async (folderNames, rootId) => {
+        let currentParentId = rootId;
+        let pathAccumulator = ''; // Untuk membuat key unik per level folder
+
+        for (const name of folderNames) {
+            // Membuat key unik, misal: "ROOT_ID/FolderA" lalu "ROOT_ID/FolderA/SubB"
+            pathAccumulator += `/${name}`;
+            const cacheKey = `${rootId}${pathAccumulator}`;
+            
+            // 1. CEK CACHE (Apakah folder ini ID-nya sudah kita tahu?)
+            if (upload.folderCache[cacheKey]) {
+                currentParentId = upload.folderCache[cacheKey];
+                continue;
+            }
+
+            // 2. CEK PENDING (Apakah folder ini SEDANG dibuat oleh file lain?)
+            // Ini mencegah Race Condition. Jika file A sedang buat folder "Project", file B akan menunggu di sini.
+            if (upload.pendingFolders[cacheKey]) {
+                currentParentId = await upload.pendingFolders[cacheKey];
+                continue;
+            }
+
+            // 3. BUAT FOLDER BARU (Jika belum ada dan belum diproses)
+            // Kita bungkus request ke server dalam Promise
+            const folderCreationPromise = (async () => {
+                try {
+                    const res = await utils.fetch('/api/folder', {
+                        method: 'POST',
+                        body: JSON.stringify({ 
+                            name: name, 
+                            parentId: currentParentId 
+                        })
+                    });
+                    
+                    if (res.success && res.folder) {
+                        return res.folder.id;
+                    }
+                    throw new Error('Gagal membuat folder');
+                } catch (err) {
+                    throw err;
+                }
+            })();
+
+            // Set Lock: Simpan promise ini agar file lain bisa 'await' promise yang sama
+            upload.pendingFolders[cacheKey] = folderCreationPromise;
+
+            try {
+                // Tunggu server merespon ID folder baru
+                currentParentId = await folderCreationPromise;
+                
+                // Simpan ke Cache Permanen (untuk penggunaan selanjutnya)
+                upload.folderCache[cacheKey] = currentParentId;
+                
+                // Hapus dari pending/lock karena sudah selesai
+                delete upload.pendingFolders[cacheKey];
+            } catch (e) {
+                // Jika gagal, hapus lock agar bisa dicoba lagi oleh file berikutnya
+                delete upload.pendingFolders[cacheKey];
+                console.error(`Gagal resolve folder: ${name}`, e);
+                throw e; 
+            }
+        }
+        
+        return currentParentId;
+    },
+
+    // 3. Core Chunked Upload (Tetap dipertahankan karena sudah bekerja 100%)
+    uploadFileChunked: async (item, folderId) => {
+        const file = item.file;
+        const totalChunks = Math.ceil(file.size / CONFIG.CHUNK_SIZE);
+        let fileId = null;
+
+        // Init Session
+        const initData = await utils.fetch('/api/upload-init', {
+            method: 'POST',
+            body: JSON.stringify({
+                filename: file.name,
+                size: file.size,
+                type: file.type,
+                folderId: folderId // Folder ID hasil resolvePath yang akurat
+            })
+        });
+
+        if (!initData.success) throw new Error(initData.error?.message || 'Init failed');
+        fileId = initData.fileId;
+
+        // Upload Chunks
+        for (let i = 0; i < totalChunks; i++) {
+            const start = i * CONFIG.CHUNK_SIZE;
+            const end = Math.min(start + CONFIG.CHUNK_SIZE, file.size);
+            const chunk = file.slice(start, end);
+
+            let retries = 0;
+            while (retries < CONFIG.MAX_RETRIES) {
+                try {
+                    const res = await fetch(`${CONFIG.API_URL}/api/upload-chunk?fileId=${fileId}&index=${i}`, {
+                        method: 'PUT',
+                        headers: { 'Authorization': `Bearer ${state.token}` },
+                        body: chunk
+                    });
+                    if (!res.ok) throw new Error('Chunk upload failed');
+                    break;
+                } catch (e) {
+                    retries++;
+                    if (retries >= CONFIG.MAX_RETRIES) throw e;
+                    await new Promise(r => setTimeout(r, 1000 * retries));
+                }
+            }
+
+            const percent = Math.round(((i + 1) / totalChunks) * 100);
+            item.progress = percent;
+            upload.updateGlobalProgress();
+        }
+
+        // Complete Session
+        await utils.fetch('/api/upload-complete', {
+            method: 'POST',
+            body: JSON.stringify({ fileId })
+        });
+    },
+
+    // 4. UI Updates (Visualisasi Proses)
+    renderQueue: () => {
+        const list = document.getElementById('up-list');
+        const count = document.getElementById('up-count');
+        count.innerText = upload.queue.length;
+        list.innerHTML = '';
+
+        upload.queue.forEach(item => {
+            const folderInfo = item.path.includes('/') ? 
+                `<div class="text-[8px] text-gray-500 truncate font-mono">${item.path}</div>` : '';
+
+            let iconClass = 'fa-circle-notch fa-spin text-blue-400';
+            let statusColor = 'bg-blue-500';
+            
+            if (item.status === 'error') {
+                iconClass = 'fa-circle-exclamation text-red-400';
+                statusColor = 'bg-red-500';
+            } else if (item.status === 'completed') {
+                iconClass = 'fa-check-circle text-green-400';
+                statusColor = 'bg-green-500';
+            } else if (item.status === 'pending') {
+                iconClass = 'fa-clock text-gray-500';
+                statusColor = 'bg-gray-600';
+            }
+
+            const el = document.createElement('div');
+            el.className = "flex items-center gap-3 p-2 bg-white/5 rounded-lg mb-1 border border-white/5";
+            el.innerHTML = `
+                <div class="w-6 text-center"><i class="fa-solid ${iconClass}"></i></div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-[10px] font-bold text-white truncate w-32">${item.file.name}</span>
+                        <span class="text-[9px] text-gray-400">${item.progress}%</span>
+                    </div>
+                    ${folderInfo}
+                    <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1">
+                        <div class="h-full ${statusColor} transition-all duration-300" style="width: ${item.progress}%"></div>
+                    </div>
+                    ${item.errorMsg ? `<div class="text-[8px] text-red-400 mt-1">${item.errorMsg}</div>` : ''}
+                </div>
+            `;
+            list.appendChild(el);
+        });
+    },
+
+    updateGlobalProgress: () => {
+        if (upload.queue.length === 0) return;
+        
+        // Hitung progress global
+        const totalItems = upload.queue.length;
+        const completedItems = upload.queue.filter(i => i.status === 'completed').length;
+        
+        // Progress bar berdasarkan item yang selesai vs total (Visual lebih akurat untuk banyak file)
+        const percent = Math.round((completedItems / totalItems) * 100);
+        
+        document.getElementById('up-percent').innerText = `${percent}%`;
+        document.getElementById('up-bar').style.width = `${percent}%`;
+        
+        const active = upload.queue.find(i => i.status === 'uploading');
+        const statusTxt = active ? `Uploading: ${active.file.name}` : (percent === 100 ? 'All Done' : 'Processing...');
+        document.getElementById('up-status').innerText = statusTxt;
+    }
+};
+
+        // --- I. DRAG & DROP CONTROLLER (FEATURE 9) ---
+        const drag = {
+            active: false,
+            startX: 0,
+            startY: 0,
+            selectionBox: null,
+
+            // 1. File Drop Zone Handlers
+            onDragOver: (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                document.getElementById('drop-overlay').classList.remove('hidden');
+                document.getElementById('drop-overlay').classList.add('flex');
+            },
+
+            onDragLeave: (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                // Only hide if leaving the main container
+                if (e.target.id === 'drop-overlay') {
+                    document.getElementById('drop-overlay').classList.add('hidden');
+                    document.getElementById('drop-overlay').classList.remove('flex');
+                }
+            },
+
+            onDrop: (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                document.getElementById('drop-overlay').classList.add('hidden');
+                document.getElementById('drop-overlay').classList.remove('flex');
+
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    upload.handleFiles(files);
+                }
+            },
+
+            // 2. Selection Box Logic (Smooth & Responsive)
+            startSelect: (e) => {
+                // Ignore if clicking on a file or button
+                if (e.target.closest('.file-card') || e.target.closest('button')) return;
+                
+                // Only left click
+                if (e.button !== 0) return;
+
+                drag.active = true;
+                drag.startX = e.pageX;
+                drag.startY = e.pageY;
+                
+                // Initialize Box
+                const box = document.getElementById('selection-box');
+                box.style.left = drag.startX + 'px';
+                box.style.top = drag.startY + 'px';
+                box.style.width = '0px';
+                box.style.height = '0px';
+                box.style.display = 'block';
+
+                // Clear previous selection unless Ctrl/Shift pressed
+                if (!e.ctrlKey && !e.shiftKey) {
+                    drive.clearSelection();
+                }
+
+                // Attach global listeners
+                document.body.addEventListener('mousemove', drag.onMove);
+                document.body.addEventListener('mouseup', drag.onEnd);
+            },
+
+            onMove: (e) => {
+                if (!drag.active) return;
+
+                const currentX = e.pageX;
+                const currentY = e.pageY;
+
+                const width = Math.abs(currentX - drag.startX);
+                const height = Math.abs(currentY - drag.startY);
+                const left = Math.min(currentX, drag.startX);
+                const top = Math.min(currentY, drag.startY);
+
+                const box = document.getElementById('selection-box');
+                box.style.left = left + 'px';
+                box.style.top = top + 'px';
+                box.style.width = width + 'px';
+                box.style.height = height + 'px';
+
+                // Collision Detection
+                drag.detectCollision(left, top, width, height);
+            },
+
+            detectCollision: (bx, by, bw, bh) => {
+                // Optimization: Throttle this in huge lists
+                const items = document.querySelectorAll('.file-card');
+                
+                items.forEach(item => {
+                    const rect = item.getBoundingClientRect();
+                    // Account for scroll
+                    const ix = rect.left + window.scrollX;
+                    const iy = rect.top + window.scrollY;
+                    const iw = rect.width;
+                    const ih = rect.height;
+
+                    // AABB Collision
+                    if (bx < ix + iw && bx + bw > ix && by < iy + ih && by + bh > iy) {
+                        if (!state.selection.has(item.dataset.id)) {
+                            state.selection.add(item.dataset.id);
+                            item.classList.add('selected', 'border-gold-400', 'bg-gold-500/10');
+                        }
+                    } else {
+                        // Deselect if logic requires (Optional: keep selected if Ctrl pressed)
+                        // For smooth drag select usually strictly follows the box
+                        // state.selection.delete(item.dataset.id);
+                        // item.classList.remove('selected', ...);
+                    }
+                });
+                
+                drive.updateSelectionUI();
+            },
+
+            onEnd: (e) => {
+                drag.active = false;
+                const box = document.getElementById('selection-box');
+                box.style.display = 'none';
+                
+                document.body.removeEventListener('mousemove', drag.onMove);
+                document.body.removeEventListener('mouseup', drag.onEnd);
+            }
+        };
+        // --- J. ACTION HANDLER (CONTEXT & TOOLBAR OPS) ---
+       drive.action = async (actType) => {
+    // 1. Identifikasi Target (Dari Selection atau Klik Kanan Context Menu)
+    let targets = Array.from(state.selection);
+    
+    // Jika user klik kanan pada item yang belum diseleksi, gunakan item tersebut
+    // (Biasanya logika showCtxMenu sudah menangani ini, tapi ini double-check)
+    if (targets.length === 0) return;
+
+    const isSingle = targets.length === 1;
+    const targetId = targets[0]; // ID pertama untuk operasi single-item
+
+    // 2. Sembunyikan Context Menu Segera
+    const ctxMenu = document.getElementById('ctx-menu');
+    if (ctxMenu) {
+        ctxMenu.classList.add('hidden');
+        ctxMenu.classList.remove('flex');
+    }
+
+    // 3. Eksekusi Aksi
+    switch (actType) {
+        
+        // --- GROUP 1: SELECTION & CLIPBOARD OPERATIONS ---
+
+        case 'select_all':
+            document.querySelectorAll('.file-card').forEach(el => {
+                state.selection.add(el.dataset.id);
+                el.classList.add('selected', 'border-gold-400', 'bg-gold-500/10');
+            });
+            drive.updateSelectionUI();
+            break;
+
+        case 'copy':
+            if (targets.length === 0) return;
+            state.clipboard = { mode: 'copy', items: [...targets] };
+            
+            // Reset visual 'cut' sebelumnya jika ada
+            document.querySelectorAll('.file-card').forEach(el => el.classList.remove('opacity-50'));
+
+            Swal.mixin({
+                toast: true, position: 'bottom', showConfirmButton: false, timer: 1500,
+                background: '#0f172a', color: '#fff'
+            }).fire({ icon: 'success', title: `Copied ${targets.length} item(s)` });
+            break;
+
+        case 'cut':
+            if (targets.length === 0) return;
+            state.clipboard = { mode: 'cut', items: [...targets] };
+            
+            // Visual Feedback (Redupkan item yang di-cut)
+            document.querySelectorAll('.file-card').forEach(el => {
+                if (targets.includes(el.dataset.id)) el.classList.add('opacity-50');
+                else el.classList.remove('opacity-50');
+            });
+            
+            Swal.mixin({
+                toast: true, position: 'bottom', showConfirmButton: false, timer: 1500,
+                background: '#0f172a', color: '#fff'
+            }).fire({ icon: 'info', title: `Cut ${targets.length} item(s)` });
+            break;
+
+        case 'paste':
+            // Validasi Clipboard
+            if (!state.clipboard.mode || state.clipboard.items.length === 0) {
+                return Swal.fire({ 
+                    toast: true, position: 'bottom', icon: 'warning', 
+                    title: 'Clipboard empty', showConfirmButton: false, timer: 1500 
+                });
+            }
+
+            const destId = state.folder; // Paste ke folder yang sedang dibuka
+            const sourceIds = state.clipboard.items;
+            const mode = state.clipboard.mode;
+
+            // Loading UI
+            const ToastPaste = Swal.mixin({ 
+                toast: true, position: 'bottom-end', showConfirmButton: false, 
+                background: '#0f172a', color: '#fff' 
+            });
+            ToastPaste.fire({ icon: 'info', title: 'Processing...' });
+
+            try {
+                if (mode === 'cut') {
+                    // Logic MOVE
+                    await utils.fetch('/api/move', {
+                        method: 'POST',
+                        body: JSON.stringify({ targetIds: sourceIds, destinationId: destId })
+                    });
+                    state.clipboard = { mode: null, items: [] }; // Clear clipboard setelah move
+                } else {
+                    // Logic COPY
+                    await utils.fetch('/api/copy', {
+                        method: 'POST',
+                        body: JSON.stringify({ targetIds: sourceIds, destinationId: destId })
+                    });
+                    // Clipboard tidak dihapus agar bisa paste berulang kali
+                }
+
+                // Refresh UI
+                await drive.load(state.folder);
+                drive.clearSelection(); 
+                
+                // Hapus efek visual cut
+                document.querySelectorAll('.file-card').forEach(el => el.classList.remove('opacity-50'));
+
+                ToastPaste.fire({ icon: 'success', title: 'Paste completed' });
+
+            } catch (e) {
+                Swal.fire('Operation Failed', e.message, 'error');
+            }
+            break;
+
+        // --- GROUP 2: FILE OPERATIONS (EXISTING) ---
+
+        case 'download':
+            if (isSingle) {
+                const el = document.querySelector(`.file-card[data-id="${targetId}"]`);
+                const type = el?.dataset.type;
+                const name = el?.querySelector('p, span.text-xs.font-bold')?.innerText || 'download';
+
+                if (type === 'folder') {
+                    // Download Folder as ZIP
+                    drive.downloadFolderAsZip(targetId, name);
+                } else {
+                    // Direct Download
+                    const link = document.createElement('a');
+                    link.href = `${CONFIG.API_URL}/api/download?fileId=${targetId}&token=${state.token}`;
+                    link.download = ''; 
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                }
+            } else {
+                // Multi-download ZIP
+                drive.downloadMultipleAsZip(targets);
+            }
+            break;
+
+        case 'delete':
+            const confirm = await Swal.fire({
+                title: 'Delete Items?',
+                text: `Are you sure you want to delete ${targets.length} item(s)?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#374151',
+                confirmButtonText: 'Yes, delete it!',
+                background: '#020617', color: '#fff'
+            });
+
+            if (confirm.isConfirmed) {
+                const fileIds = [];
+                const folderIds = [];
+                
+                targets.forEach(id => {
+                    const el = document.querySelector(`.file-card[data-id="${id}"]`);
+                    if (el?.dataset.type === 'folder') folderIds.push(id);
+                    else fileIds.push(id);
+                });
+
+                try {
+                    await utils.fetch('/api/delete', {
+                        method: 'POST',
+                        body: JSON.stringify({ fileIds, folderIds })
+                    });
+                    
+                    drive.load(state.folder);
+                    drive.clearSelection();
+                    
+                    Swal.mixin({
+                        toast: true, position: 'top-end', showConfirmButton: false, timer: 3000,
+                        background: '#0f172a', color: '#fff'
+                    }).fire({ icon: 'success', title: 'Items deleted' });
+
+                } catch (e) {
+                    Swal.fire('Error', e.message, 'error');
+                }
+            }
+            break;
+
+        case 'rename':
+            if (!isSingle) return Swal.fire('Error', 'Please select only one item to rename.', 'warning');
+            
+            const elRename = document.querySelector(`.file-card[data-id="${targetId}"]`);
+            const currentName = elRename.querySelector('p, span.text-xs.font-bold')?.innerText || '';
+            const itemType = elRename.dataset.type;
+
+            const { value: newName } = await Swal.fire({
+                title: 'Rename Item',
+                input: 'text',
+                inputValue: currentName,
+                inputLabel: 'Enter new name',
+                showCancelButton: true,
+                confirmButtonText: 'Save',
+                confirmButtonColor: '#d4af37',
+                background: '#020617', color: '#fff',
+                inputValidator: (value) => {
+                    if (!value) return 'Name cannot be empty!';
+                }
+            });
+            
+            if (newName && newName !== currentName) {
+                try {
+                    await utils.fetch('/api/rename', {
+                        method: 'POST',
+                        body: JSON.stringify({ id: targetId, type: itemType, newName: newName })
+                    });
+
+                    await drive.load(state.folder);
+                    
+                    Swal.mixin({
+                        toast: true, position: 'bottom-end', showConfirmButton: false, timer: 3000,
+                        background: '#0f172a', color: '#fff'
+                    }).fire({ icon: 'success', title: 'Renamed successfully' });
+
+                } catch (e) {
+                    Swal.fire('Rename Failed', e.message, 'error');
+                }
+            }
+            break;
+
+        case 'move':
+            // Logika MOVE yang sudah diperbaiki sebelumnya
+            // 1. Ambil daftar folder tujuan
+            const resMove = await utils.fetch(`/api/content?folderId=root&filter=folder`);
+            const foldersMove = resMove.folders || [];
+            
+            let optionsMove = { 'root': 'ROOT /' };
+            foldersMove.forEach(f => {
+                if (!targets.includes(f.id)) { 
+                    optionsMove[f.id] = `📁 ${f.name}`;
+                }
+            });
+
+            const { value: destFolderId } = await Swal.fire({
+                title: 'Move to Folder',
+                input: 'select',
+                inputOptions: optionsMove,
+                background: '#020617', color: '#fff',
+                confirmButtonColor: '#d4af37',
+                showCancelButton: true
+            });
+            
+            if (destFolderId) {
+                await utils.fetch('/api/move', {
+                    method: 'POST',
+                    body: JSON.stringify({ targetIds: targets, destinationId: destFolderId })
+                });
+                drive.load(state.folder);
+                drive.clearSelection();
+            }
+            break;
+
+        case 'preview':
+            if (isSingle) {
+                const elPrev = document.querySelector(`.file-card[data-id="${targetId}"]`);
+                const itemPrev = {
+                    file_id: targetId,
+                    filename: elPrev.querySelector('p, span.text-xs.font-bold').innerText,
+                    mime_type: elPrev.querySelector('.bg-black/40')?.innerText.toLowerCase() || '' 
+                };
+                drive.preview(itemPrev);
+            }
+            break;
+
+        case 'copy_link':
+             if (!isSingle) return;
+             const internalUrl = `${window.location.origin}/#file=${targetId}`;
+             await navigator.clipboard.writeText(internalUrl);
+             Swal.fire({
+                 toast: true, position: 'bottom', icon: 'success', title: 'Internal Link Copied',
+                 showConfirmButton: false, timer: 2000, background: '#0f172a', color: '#fff'
+             });
+             break;
+
+                // 4. SMART SHARE (DUAL MODE: LINK & FILE)
+                case 'share':
+                    if (!isSingle) return Swal.fire('Error', 'Please select only one item to share.', 'warning');
+                    
+                    const shareEl = document.querySelector(`.file-card[data-id="${targetId}"]`);
+                    const shareType = shareEl.dataset.type; // 'file' atau 'folder'
+                    const shareName = shareEl.querySelector('p, span.text-xs.font-bold')?.innerText || 'item';
+
+                    // A. TAMPILKAN PILIHAN METODE
+                    const choice = await Swal.fire({
+                        title: 'Share Options',
+                        text: `How do you want to share "${shareName}"?`,
+                        icon: 'question',
+                        showDenyButton: true,
+                        showCancelButton: true,
+                        confirmButtonText: '<i class="fa-solid fa-link"></i> Public Link',
+                        confirmButtonColor: '#d4af37', // Gold
+                        denyButtonText: '<i class="fa-solid fa-share-nodes"></i> Send File App',
+                        denyButtonColor: '#3b82f6', // Blue
+                        cancelButtonText: 'Cancel',
+                        cancelButtonColor: '#374151',
+                        background: '#020617', color: '#fff',
+                        reverseButtons: true
+                    });
+
+                    if (choice.isDismissed) return;
+
+                    // --- OPSI 1: PUBLIC LINK (Website) ---
+                    if (choice.isConfirmed) {
+                        const { value: shareOpts } = await Swal.fire({
+                            title: 'Link Settings',
+                            html: `
+                                <div class="text-left text-sm text-gray-400 mb-4">Create a secure public link.</div>
+                                <input id="share-pass" type="password" class="swal2-input bg-black/20 text-white border-gray-600" placeholder="Optional Password">
+                                <select id="share-expiry" class="swal2-input bg-black/20 text-white border-gray-600">
+                                    <option value="">No Expiration</option>
+                                    <option value="1">1 Hour</option>
+                                    <option value="24">24 Hours</option>
+                                    <option value="168">7 Days</option>
+                                </select>
+                            `,
+                            background: '#020617', color: '#fff',
+                            confirmButtonText: 'Generate Link',
+                            confirmButtonColor: '#d4af37',
+                            showCancelButton: true,
+                            preConfirm: () => ({
+                                password: document.getElementById('share-pass').value,
+                                expiryHours: document.getElementById('share-expiry').value
+                            })
+                        });
+
+                        if (shareOpts) {
+                            try {
+                                let expiresAt = null;
+                                if (shareOpts.expiryHours) {
+                                    const d = new Date();
+                                    d.setHours(d.getHours() + parseInt(shareOpts.expiryHours));
+                                    expiresAt = d.toISOString();
+                                }
+
+                                const res = await utils.fetch('/api/share', {
+                                    method: 'POST',
+                                    body: JSON.stringify({
+                                        targetId: targetId,
+                                        type: shareType,
+                                        password: shareOpts.password || null,
+                                        expiresAt: expiresAt
+                                    })
+                                });
+
+                                if (res.success) {
+                                    Swal.fire({
+                                        title: 'Link Ready',
+                                        html: `
+                                            <div class="flex items-center gap-2 bg-black/30 p-2 rounded border border-white/10">
+                                                <input type="text" value="${res.share.url}" id="share-url-res" readonly class="bg-transparent text-green-400 text-xs w-full outline-none font-mono">
+                                                <button onclick="navigator.clipboard.writeText(document.getElementById('share-url-res').value); Swal.showValidationMessage('Copied!')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-copy"></i></button>
+                                            </div>
+                                        `,
+                                        background: '#020617', color: '#fff',
+                                        confirmButtonText: 'Done',
+                                        confirmButtonColor: '#10b981'
+                                    });
+                                }
+                            } catch (e) {
+                                Swal.fire('Share Failed', e.message, 'error');
+                            }
+                        }
+                    } 
+                    
+                    // --- OPSI 2: SEND FILE (Native App Share) ---
+                    else if (choice.isDenied) {
+                        // 1. Validasi Tipe
+                        if (shareType === 'folder') {
+                            return Swal.fire({
+                                icon: 'error', title: 'Cannot Send Folder', 
+                                text: 'Folders cannot be sent directly via apps. Please use "Public Link" instead.',
+                                background: '#020617', color: '#fff'
+                            });
+                        }
+
+                        // 2. Validasi Browser
+                        if (!navigator.canShare) {
+                            return Swal.fire('Not Supported', 'Your browser does not support native sharing.', 'warning');
+                        }
+
+                        // 3. Proses Download & Share
+                        const ToastShare = Swal.mixin({
+                            toast: true, position: 'bottom-end', showConfirmButton: false, 
+                            background: '#0f172a', color: '#fff'
+                        });
+                        
+                        // User feedback bahwa sedang mengambil file
+                        ToastShare.fire({ icon: 'info', title: 'Preparing file...', timer: false });
+
+                        try {
+                            // Fetch File Blob (Download ke RAM)
+                            const response = await fetch(`${CONFIG.API_URL}/api/download?fileId=${targetId}&token=${state.token}`);
+                            if (!response.ok) throw new Error('Download failed');
+                            const blob = await response.blob();
+                            
+                            // Buat File Object Virtual
+                            const fileObj = new File([blob], shareName, { type: blob.type });
+
+                            // Cek apakah file valid untuk dishare sistem
+                            if (navigator.canShare({ files: [fileObj] })) {
+                                // Buka Share Sheet Native (WA, IG, dll)
+                                await navigator.share({
+                                    files: [fileObj],
+                                    title: shareName,
+                                    text: 'Sent via CloudMe Pro'
+                                });
+                                ToastShare.fire({ icon: 'success', title: 'Sent successfully', timer: 3000 });
+                            } else {
+                                throw new Error('System refused to share this file type.');
+                            }
+                        } catch (e) {
+                            // Abaikan error jika user menekan tombol 'Back' saat menu share muncul
+                            if (e.name !== 'AbortError' && e.name !== 'NotAllowedError') {
+                                console.error(e);
+                                Swal.fire({ title: 'Send Failed', text: 'Could not send file directly.', icon: 'error', background: '#020617', color: '#fff' });
+                            }
+                        }
+                    }
+                    break;
+
+                // 5. COPY LINK (Internal)
+                // Pastikan ada kata kunci 'async' di sini
+drive.action = async (actType) => {
+    let targets = Array.from(state.selection);
+    if (targets.length === 0) return;
+
+    const isSingle = targets.length === 1;
+    const targetId = targets[0]; // Inisialisasi targetId untuk copy_link
+
+    switch (actType) {
+        case 'copy_link':
+            if (!isSingle) return;
+            const url = `${window.location.origin}/#file=${targetId}`;
+            await navigator.clipboard.writeText(url); // Gunakan await untuk clipboard API modern
+            Swal.mixin({
+                toast: true, position: 'bottom', showConfirmButton: false, timer: 2000,
+                background: '#0f172a', color: '#fff'
+            }).fire({ icon: 'success', title: 'Internal Link Copied' });
+            break;
+
+        case 'move': // Sekarang berada di dalam blok switch yang benar
+            // 1. Ambil daftar folder tujuan
+            const res = await utils.fetch(`/api/content?folderId=root&filter=folder`);
+            const folders = res.folders || [];
+            
+            // 2. Bangun opsi dropdown
+            let options = { 'root': 'ROOT /' };
+            folders.forEach(f => {
+                if (!targets.includes(f.id)) { 
+                    options[f.id] = `📁 ${f.name}`;
+                }
+            });
+
+            // 3. Eksekusi UI Modal (Lanjutan logika move...)
+            const { value: destFolderId } = await Swal.fire({
+                title: 'Move to Folder',
+                input: 'select',
+                inputOptions: options,
+                background: '#020617', color: '#fff',
+                confirmButtonColor: '#d4af37',
+                showCancelButton: true
+            });
+            
+            if (destFolderId) {
+                // Panggil API Move di sini
+                await utils.fetch('/api/move', {
+                    method: 'POST',
+                    body: JSON.stringify({ targetIds: targets, destinationId: destFolderId })
+                });
+                drive.load(state.folder);
+            }
+            break; // Tutup case move
+    } // Tutup switch
+}; // Tutup fungsi async
+                    break;
+            }
+        };
+
+        // --- K. SEARCH CONTROLLER (FIXED: AUTO RESET) ---
+        const search = {
+            input: document.getElementById('drive-search'),
+            
+            init: () => {
+                search.input.addEventListener('input', utils.debounce(async (e) => {
+                    const query = e.target.value.trim();
+                    
+                    // 1. JIKA KOLOM PENCARIAN KOSONG (RESET KE TAMPILAN NORMAL)
+                    if (query.length === 0) {
+                        // Hanya reset jika sebelumnya sedang mode searching
+                        if (state.isSearching) {
+                            state.isSearching = false;
+                            
+                            // A. Reset Header "Files" kembali ke default
+                            const fileSection = document.getElementById('section-files');
+                            if (fileSection) {
+                                const header = fileSection.querySelector('h4');
+                                if (header) {
+                                    header.innerHTML = `
+                                        <i class="fa-solid fa-file"></i> Files
+                                        <span id="file-count" class="bg-white/10 text-white px-1.5 py-0.5 rounded text-[9px]">0</span>
+                                    `;
+                                }
+                            }
+
+                            // B. Pastikan container folder terlihat lagi
+                            document.getElementById('section-folders').classList.remove('hidden');
+
+                            // C. Load ulang isi folder saat ini (tanpa refresh page)
+                            await drive.load(state.folder);
+                        }
+                        return;
+                    }
+
+                    // 2. LOGIKA PENCARIAN (SEARCHING)
+                    state.isSearching = true;
+                    
+                    // Tampilkan Loading UI
+                    document.getElementById('file-grid').innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin text-2xl"></i><p class="mt-2 text-xs">Searching...</p></div>';
+                    // Sembunyikan Folder saat searching agar fokus ke hasil file
+                    document.getElementById('folder-grid').innerHTML = '';
+                    document.getElementById('section-folders').classList.add('hidden');
+
+                    try {
+                        const data = await utils.fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                        
+                        // Render Hasil Pencarian
+                        drive.render({
+                            folders: [], // Search result biasanya fokus ke file, atau sesuaikan jika API return folder
+                            files: data.results
+                        });
+                        
+                        // Ubah Header menjadi "Search Results"
+                        const fileSection = document.getElementById('section-files');
+                        if (fileSection) {
+                            fileSection.querySelector('h4').innerHTML = `
+                                <i class="fa-solid fa-search"></i> Search Results: "${query}"
+                                <span class="bg-gold-500 text-black px-1.5 py-0.5 rounded text-[9px] ml-2">${data.count}</span>
+                            `;
+                        }
+
+                    } catch (e) {
+                        console.error(e);
+                    }
+                }, 500)); // Delay 500ms agar tidak spam request saat mengetik
+            }
+        };
+        // --- L. INIT SEQUENCE ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Setup Global Listeners
+            // Hide Context Menus on Click
+            document.addEventListener('click', (e) => {
+                const ctxMenu = document.getElementById('ctx-menu');
+                const plusMenu = document.getElementById('plus-menu');
+                const authMenu = document.querySelector('.group-hover\\:block'); // Profile dropdown logic handled by CSS group-hover
+
+                // Hide Context Menu
+                if (!ctxMenu.contains(e.target)) {
+                    ctxMenu.classList.add('hidden');
+                    ctxMenu.classList.remove('flex');
+                }
+
+                // Hide Plus Menu
+                if (!plusMenu.contains(e.target) && !e.target.closest('.btn-royal')) {
+                    ui.hidePlusMenu();
+                }
+            });
+
+            // Keyboard Shortcuts
+            document.addEventListener('keydown', (e) => {
+    // 1. Abaikan jika sedang mengetik di input/textarea
+    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+    const key = e.key.toLowerCase();
+    const ctrl = e.ctrlKey || e.metaKey; // Support Mac Command
+
+    // DELETE
+    if (key === 'delete' || key === 'backspace') {
+        if (state.selection.size > 0) drive.action('delete');
+    }
+    
+    // RENAME (F2) - NEW FEATURE
+    if (key === 'f2') {
+        e.preventDefault();
+        // Validasi: Rename hanya jalan jika tepat 1 item terpilih
+        if (state.selection.size === 1) {
+            drive.action('rename');
+        }
+    }
+
+    // SELECT ALL (Ctrl + A)
+    if (ctrl && key === 'a') {
+        e.preventDefault();
+        drive.action('select_all');
+    }
+
+    // COPY (Ctrl + C)
+    if (ctrl && key === 'c') {
+        e.preventDefault();
+        drive.action('copy');
+    }
+
+    // CUT (Ctrl + X)
+    if (ctrl && key === 'x') {
+        e.preventDefault();
+        drive.action('cut');
+    }
+
+   // PASTE (Ctrl + V)
+    if (ctrl && key === 'v') {
+        e.preventDefault();
+        // Cek apakah ada isi clipboard sebelum memanggil action
+        if (state.clipboard && state.clipboard.items.length > 0) {
+            drive.action('paste');
+        } else {
+            // Optional: Beri feedback jika clipboard kosong
+            Swal.fire({ 
+                toast: true, position: 'bottom', icon: 'info', 
+                title: 'Clipboard is empty', showConfirmButton: false, timer: 1500,
+                background: '#0f172a', color: '#fff'
+            });
+        }
+    }
+
+    // ESC (Clear & Cancel)
+    if (key === 'escape') {
+        drive.clearSelection();
+        ui.closeSettings();
+        ui.closePreview();
+        ui.hidePlusMenu();
+        
+        // Clear clipboard UI effect (Visual reset)
+        document.querySelectorAll('.file-card').forEach(el => el.classList.remove('opacity-50'));
+        
+        // Clear clipboard logic (Opsional: Jika ingin ESC membatalkan status cut/copy juga)
+        // state.clipboard = { mode: null, items: [] }; 
+    }
+});
+
+            // 2. Initialize Search Engine
+            search.init();
+
+            // 3. Start Authentication Flow
+            // This triggers the cascade: Auth -> UI -> Drive Load -> Planner Init
+            auth.init();
+
+            // 4. Register Service Worker (Optional for PWA)
+            if ('serviceWorker' in navigator) {
+                // navigator.serviceWorker.register('/sw.js');
+            }
+        });
+
+        // --- M. HELPERS EXTENSION ---
+        // Expose critical functions for inline HTML event handlers
+        window.auth = auth;
+        window.ui = ui;
+        window.drive = drive;
+        window.planner = planner;
+        window.upload = upload;
+        window.drag = drag;
+
+    </script>
+</body>
+</html>
