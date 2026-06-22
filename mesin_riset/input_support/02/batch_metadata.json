@@ -1,0 +1,86 @@
+[
+  {
+    "source":"scopus",
+    "title":"Research on education - Study 8",
+    "author":"Author 8",
+    "year":2022,
+    "type":"conference",
+    "doi":"10.7466\/example.8",
+    "url":"https:\/\/example.com\/paper\/8",
+    "abstract":"This is a mock abstract about education...",
+    "citations":258,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on machine learning - Study 9",
+    "author":"Author 9",
+    "year":2022,
+    "type":"artikel_jurnal",
+    "doi":"10.3112\/example.9",
+    "url":"https:\/\/example.com\/paper\/9",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":280,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on machine learning - Study 10",
+    "author":"Author 10",
+    "year":2022,
+    "type":"conference",
+    "doi":"10.2998\/example.10",
+    "url":"https:\/\/example.com\/paper\/10",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":251,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on education - Study 11",
+    "author":"Author 11",
+    "year":2020,
+    "type":"artikel_jurnal",
+    "doi":"10.5761\/example.11",
+    "url":"https:\/\/example.com\/paper\/11",
+    "abstract":"This is a mock abstract about education...",
+    "citations":258,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on machine learning - Study 12",
+    "author":"Author 12",
+    "year":2023,
+    "type":"conference",
+    "doi":"10.6309\/example.12",
+    "url":"https:\/\/example.com\/paper\/12",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":112,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on education - Study 13",
+    "author":"Author 13",
+    "year":2021,
+    "type":"artikel_jurnal",
+    "doi":"10.5011\/example.13",
+    "url":"https:\/\/example.com\/paper\/13",
+    "abstract":"This is a mock abstract about education...",
+    "citations":6,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on machine learning - Study 14",
+    "author":"Author 14",
+    "year":2021,
+    "type":"artikel_jurnal",
+    "doi":"10.4797\/example.14",
+    "url":"https:\/\/example.com\/paper\/14",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":355,
+    "harvested_date":"2026-06-22 19:09:38"
+  }
+]

@@ -1,0 +1,32 @@
+```gitignore
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.py~
+*.py.class
+
+# Dependencies
+venv/
+.venv/
+.env
+.env.local
+*.env.*
+
+# Excel and data files (if they are generated)
+*.xlsx
+*.xls
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# OS generated files
+.DS_Store
+Thumbs.db
+```

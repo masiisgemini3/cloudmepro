@@ -1,0 +1,38 @@
+[
+  {
+    "source":"semantic_scholar",
+    "title":"Research on machine learning - Study 18",
+    "author":"Author 18",
+    "year":2020,
+    "type":"artikel_jurnal",
+    "doi":"10.4891\/example.18",
+    "url":"https:\/\/example.com\/paper\/18",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":1,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"semantic_scholar",
+    "title":"Research on education - Study 19",
+    "author":"Author 19",
+    "year":2022,
+    "type":"artikel_jurnal",
+    "doi":"10.6052\/example.19",
+    "url":"https:\/\/example.com\/paper\/19",
+    "abstract":"This is a mock abstract about education...",
+    "citations":43,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"semantic_scholar",
+    "title":"Research on machine learning - Study 20",
+    "author":"Author 20",
+    "year":2021,
+    "type":"conference",
+    "doi":"10.8000\/example.20",
+    "url":"https:\/\/example.com\/paper\/20",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":474,
+    "harvested_date":"2026-06-22 19:09:38"
+  }
+]
