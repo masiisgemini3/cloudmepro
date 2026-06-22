@@ -1,0 +1,31 @@
+{
+  "judul": {
+    "hook": "Research on artikel",
+    "subjudul": "A Comprehensive Study"
+  },
+  "abstrak": {
+    "keyword": [],
+    "text": ""
+  },
+  "pendahuluan": {
+    "paragraf": []
+  },
+  "metode": {
+    "desain": "",
+    "pendekatan": "",
+    "instrumen": {},
+    "subjek": {}
+  },
+  "hasil": {
+    "deskripsi": "",
+    "tabel": [],
+    "gambar": []
+  },
+  "diskusi": {
+    "berdasarkan_rq": []
+  },
+  "konklusi": {
+    "text": ""
+  },
+  "daftar_pustaka": []
+}

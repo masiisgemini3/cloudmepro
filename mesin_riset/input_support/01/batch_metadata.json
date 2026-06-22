@@ -1,0 +1,86 @@
+[
+  {
+    "source":"scopus",
+    "title":"Research on education - Study 1",
+    "author":"Author 1",
+    "year":2021,
+    "type":"conference",
+    "doi":"10.2600\/example.1",
+    "url":"https:\/\/example.com\/paper\/1",
+    "abstract":"This is a mock abstract about education...",
+    "citations":51,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on education - Study 2",
+    "author":"Author 2",
+    "year":2020,
+    "type":"conference",
+    "doi":"10.7703\/example.2",
+    "url":"https:\/\/example.com\/paper\/2",
+    "abstract":"This is a mock abstract about education...",
+    "citations":472,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on education - Study 3",
+    "author":"Author 3",
+    "year":2021,
+    "type":"artikel_jurnal",
+    "doi":"10.9981\/example.3",
+    "url":"https:\/\/example.com\/paper\/3",
+    "abstract":"This is a mock abstract about education...",
+    "citations":259,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on education - Study 4",
+    "author":"Author 4",
+    "year":2020,
+    "type":"conference",
+    "doi":"10.9285\/example.4",
+    "url":"https:\/\/example.com\/paper\/4",
+    "abstract":"This is a mock abstract about education...",
+    "citations":139,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on machine learning - Study 5",
+    "author":"Author 5",
+    "year":2020,
+    "type":"conference",
+    "doi":"10.8154\/example.5",
+    "url":"https:\/\/example.com\/paper\/5",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":403,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on education - Study 6",
+    "author":"Author 6",
+    "year":2021,
+    "type":"conference",
+    "doi":"10.4990\/example.6",
+    "url":"https:\/\/example.com\/paper\/6",
+    "abstract":"This is a mock abstract about education...",
+    "citations":413,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"scopus",
+    "title":"Research on education - Study 7",
+    "author":"Author 7",
+    "year":2024,
+    "type":"conference",
+    "doi":"10.8210\/example.7",
+    "url":"https:\/\/example.com\/paper\/7",
+    "abstract":"This is a mock abstract about education...",
+    "citations":122,
+    "harvested_date":"2026-06-22 19:09:38"
+  }
+]

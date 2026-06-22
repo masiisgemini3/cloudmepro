@@ -1,0 +1,86 @@
+[
+  {
+    "source":"core",
+    "title":"Research on education - Study 19",
+    "author":"Author 19",
+    "year":2023,
+    "type":"conference",
+    "doi":"10.1174\/example.19",
+    "url":"https:\/\/example.com\/paper\/19",
+    "abstract":"This is a mock abstract about education...",
+    "citations":496,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"core",
+    "title":"Research on education - Study 20",
+    "author":"Author 20",
+    "year":2023,
+    "type":"conference",
+    "doi":"10.2637\/example.20",
+    "url":"https:\/\/example.com\/paper\/20",
+    "abstract":"This is a mock abstract about education...",
+    "citations":439,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"core",
+    "title":"Research on machine learning - Study 21",
+    "author":"Author 21",
+    "year":2023,
+    "type":"conference",
+    "doi":"10.6785\/example.21",
+    "url":"https:\/\/example.com\/paper\/21",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":24,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"core",
+    "title":"Research on education - Study 22",
+    "author":"Author 22",
+    "year":2021,
+    "type":"conference",
+    "doi":"10.3339\/example.22",
+    "url":"https:\/\/example.com\/paper\/22",
+    "abstract":"This is a mock abstract about education...",
+    "citations":243,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"semantic_scholar",
+    "title":"Research on machine learning - Study 1",
+    "author":"Author 1",
+    "year":2021,
+    "type":"conference",
+    "doi":"10.7675\/example.1",
+    "url":"https:\/\/example.com\/paper\/1",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":357,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"semantic_scholar",
+    "title":"Research on machine learning - Study 2",
+    "author":"Author 2",
+    "year":2022,
+    "type":"conference",
+    "doi":"10.1193\/example.2",
+    "url":"https:\/\/example.com\/paper\/2",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":275,
+    "harvested_date":"2026-06-22 19:09:38"
+  },
+  {
+    "source":"semantic_scholar",
+    "title":"Research on machine learning - Study 3",
+    "author":"Author 3",
+    "year":2024,
+    "type":"artikel_jurnal",
+    "doi":"10.8346\/example.3",
+    "url":"https:\/\/example.com\/paper\/3",
+    "abstract":"This is a mock abstract about machine learning...",
+    "citations":436,
+    "harvested_date":"2026-06-22 19:09:38"
+  }
+]
